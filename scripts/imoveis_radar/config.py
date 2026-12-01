@@ -65,6 +65,9 @@ DEFAULT_COLLECTOR_RETRY_DELAY = float(
 )
 #: Dias entre a geração do CSV da fonte e hoje antes de sinalizar atraso.
 DEFAULT_MAX_STALE_DAYS = int(os.environ.get("IMOVEIS_MAX_STALE_DAYS", "3"))
+#: Horas em que um CSV commitado pelo coletor local (Pi) é usado no lugar
+#: da coleta do GitHub Actions.  0 desliga.
+DEFAULT_LOCAL_FRESH_HOURS = float(os.environ.get("IMOVEIS_LOCAL_FRESH_HOURS", "30"))
 DEFAULT_GEOCODE_MAX = int(os.environ.get("IMOVEIS_GEOCODE_MAX", "200"))
 DEFAULT_GEOCODE_INTERVAL = float(os.environ.get("IMOVEIS_GEOCODE_INTERVAL", "1.5"))
 DEFAULT_HISTORY_DAYS = int(os.environ.get("IMOVEIS_HISTORY_DAYS", "365"))
@@ -186,6 +189,7 @@ class RunOptions:
     collector_attempts: int = DEFAULT_COLLECTOR_ATTEMPTS
     collector_retry_delay: float = DEFAULT_COLLECTOR_RETRY_DELAY
     max_stale_days: int = DEFAULT_MAX_STALE_DAYS
+    local_fresh_hours: float = DEFAULT_LOCAL_FRESH_HOURS
     geocode_max: int = DEFAULT_GEOCODE_MAX
     geocode_interval: float = DEFAULT_GEOCODE_INTERVAL
     history_days: int = DEFAULT_HISTORY_DAYS

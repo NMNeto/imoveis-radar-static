@@ -290,3 +290,76 @@ def test_carregar_anteriores_indexa_tambem_pelo_id_da_url(tmp_path):
     assert extrair_bb.pode_reaproveitar(
         anteriores["13727"], {"valor": "R$ 220.780,85", "avaliacao": ""}
     )
+
+
+def _git_log_result(stdout: str):
+    class _R:
+        pass
+
+    resultado = _R()
+    resultado.stdout = stdout
+    return resultado
+
+
+def test_local_fresh_sources_detecta_commit_do_pi_recente(monkeypatch, tmp_path):
+    import time as _time
+
+    from imoveis_radar import collect as coletor
+
+    agora = int(_time.time())
+    monkeypatch.setattr(
+        coletor.subprocess,
+        "run",
+        lambda cmd, **k: _git_log_result(f"{agora - 3600 * 5}\n" if "caixa" in " ".join(cmd) else ""),
+    )
+    paths = Paths(root=tmp_path, data=tmp_path / "data", public=tmp_path / "public")
+    frescas = coletor.local_fresh_sources(paths, ("caixa", "bb"), 30)
+    assert set(frescas) == {"caixa"}
+    assert 4.9 < frescas["caixa"] < 5.1
+
+
+def test_local_fresh_sources_ignora_commit_antigo(monkeypatch, tmp_path):
+    import time as _time
+
+    from imoveis_radar import collect as coletor
+
+    antigo = int(_time.time()) - 3600 * 48
+    monkeypatch.setattr(coletor.subprocess, "run", lambda cmd, **k: _git_log_result(f"{antigo}\n"))
+    paths = Paths(root=tmp_path, data=tmp_path / "data", public=tmp_path / "public")
+    assert coletor.local_fresh_sources(paths, ("caixa",), 30) == {}
+
+
+def test_local_fresh_sources_desligado_com_zero(tmp_path):
+    from imoveis_radar import collect as coletor
+
+    paths = Paths(root=tmp_path, data=tmp_path / "data", public=tmp_path / "public")
+    assert coletor.local_fresh_sources(paths, ("caixa", "bb"), 0) == {}
+
+
+def test_collect_all_nao_coleta_fonte_fresca_do_pi(monkeypatch, tmp_path):
+    from imoveis_radar import collect as coletor
+
+    def proibido(*a, **k):
+        raise AssertionError("não deveria coletar de novo")
+
+    monkeypatch.setattr(coletor, "download_caixa", proibido)
+    monkeypatch.setattr(coletor, "_run_collector_once", proibido)
+    monkeypatch.setattr(coletor, "_write_source_status", lambda *a, **k: None)
+
+    paths = Paths(root=tmp_path, data=tmp_path / "data", public=tmp_path / "public")
+    alvo = paths.raw_csv("caixa")
+    alvo.parent.mkdir(parents=True)
+    alvo.write_bytes(_csv_caixa("30/11/2026"))
+
+    options = RunOptions(sources=("caixa",), allow_source_drop=True, min_caixa_bytes=10)
+    statuses, sucesso = coletor.collect_all(
+        paths,
+        options,
+        coletor.CollectionContext(),
+        persist=True,
+        local_fresh={"caixa": 5.0},
+    )
+    assert "caixa" in sucesso
+    assert statuses["caixa"].details["modo"] == "coleta local"
+    assert statuses["caixa"].details["coleta_local_horas"] == 5.0
+    assert statuses["caixa"].details["generation_date"] == "2026-11-30"
