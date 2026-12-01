@@ -110,9 +110,16 @@ systemctl list-timers imovanta-caixa.timer
 ```
 
 - Roda às **05:30 BRT** (o Actions roda às 06:00 BRT; a folga evita disputa de push).
-- O BB é baixado num diretório temporário e só substitui o arquivo se tiver
-  pelo menos 70% das linhas da coleta anterior (evita publicar coleta parcial
-  quando o portal limita no meio).
+- O BB é baixado num diretório temporário e só substitui o arquivo se o
+  coletor enxergou pelo menos **95% dos anúncios** que o portal mostra
+  ("Encontramos N imóveis"). Sem essa contagem, vale a regra antiga de 70% das
+  linhas.
+- Cada execução registra no log do journal a comparação:
+  `BB: portal mostrou 1077 anúncios; coletados 1074; imóveis únicos 916 (anúncios repetidos do mesmo ID: 158)`.
+
+  O BB lista o **mesmo imóvel mais de uma vez** (mesmo ID, preço e localidade,
+  em URLs diferentes). Por isso anúncios e imóveis únicos não batem; a
+  deduplicação pelo `Nº do imóvel` está correta.
 - `Persistent=true` recupera a execução perdida se faltar luz.
 - `journalctl -u imovanta-caixa.service -n 100 --no-pager` mostra o log.
 
