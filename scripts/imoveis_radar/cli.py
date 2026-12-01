@@ -12,9 +12,10 @@ from pathlib import Path
 from . import paginas as paginas_generator
 from . import publish as publisher
 from . import sitemap as sitemap_generator
-from .collect import CollectionContext, collect_all
+from .collect import CollectionContext, collect_all, local_fresh_sources
 from .config import (
     DEFAULT_CHUNK_SIZE,
+    DEFAULT_LOCAL_FRESH_HOURS,
     DEFAULT_COLLECTOR_ATTEMPTS,
     DEFAULT_COLLECTOR_RETRY_DELAY,
     DEFAULT_COLLECTOR_TIMEOUT,
@@ -272,6 +273,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="segundos de espera entre tentativas do mesmo coletor",
     )
     parser.add_argument(
+        "--local-fresh-hours",
+        type=float,
+        default=DEFAULT_LOCAL_FRESH_HOURS,
+        help="CSV commitado pelo coletor local nestas horas não é coletado de novo (0 = desliga)",
+    )
+    parser.add_argument(
         "--max-stale-days",
         type=int,
         default=DEFAULT_MAX_STALE_DAYS,
@@ -337,6 +344,7 @@ def _options_from_args(args) -> RunOptions:
         collector_attempts=args.collector_attempts,
         collector_retry_delay=args.collector_retry_delay,
         max_stale_days=args.max_stale_days,
+        local_fresh_hours=args.local_fresh_hours,
         geocode_max=args.geocode_max,
         geocode_interval=args.geocode_interval,
         history_days=args.history_days,
@@ -404,8 +412,18 @@ def _run_locked(paths: Paths, options: RunOptions) -> int:
             len(previous_items),
         )
 
+        local_fresh = local_fresh_sources(paths, options.sources, options.local_fresh_hours)
+        if local_fresh and not options.skip_collect:
+            logger.info(
+                "Coleta local recente (não será refeita): %s",
+                ", ".join(f"{s} há {h:.1f} h" for s, h in local_fresh.items()),
+            )
         statuses, successful = collect_all(
-            paths, options, context, persist=not options.dry_run
+            paths,
+            options,
+            context,
+            persist=not options.dry_run,
+            local_fresh=local_fresh,
         )
 
         if not successful and not previous_items:

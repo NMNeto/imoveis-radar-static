@@ -448,43 +448,111 @@ def _run_collector_once(
     return status
 
 
+def local_fresh_sources(
+    paths: Paths,
+    sources: tuple[str, ...],
+    hours: float,
+) -> dict[str, float]:
+    """Fontes cujo CSV foi commitado pelo coletor local nas últimas ``hours``.
+
+    Procura o último commit do arquivo cuja mensagem contém ``coleta local``
+    (o coletor do Raspberry Pi).  Devolve ``{fonte: horas_desde_o_commit}``.
+    """
+    frescas: dict[str, float] = {}
+    if hours <= 0:
+        return frescas
+    for source_id in sources:
+        caminho = os.path.relpath(paths.raw_csv(source_id), paths.root)
+        try:
+            resultado = subprocess.run(
+                [
+                    "git", "log", "-1", "--format=%ct",
+                    "--grep=coleta local", "-i", "--", caminho,
+                ],
+                cwd=str(paths.root),
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            carimbo = int((resultado.stdout or "").strip() or 0)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            carimbo = 0
+        if not carimbo:
+            continue
+        horas = (time.time() - carimbo) / 3600
+        if horas <= hours:
+            frescas[source_id] = horas
+    return frescas
+
+
+def _dados_existentes(
+    source_id: str,
+    paths: Paths,
+    options: RunOptions,
+    modo: str,
+    extra: dict | None = None,
+) -> CollectedSource:
+    """Usa o CSV já presente em data/raw, depois de validá-lo."""
+    target = paths.raw_csv(source_id)
+    try:
+        source_file = _validate(target, source_id, options, 0)
+    except Exception as exc:
+        return CollectedSource(
+            source_id=source_id,
+            status="falhou",
+            path=target if target.exists() else None,
+            last_error=str(exc),
+            details={"modo": modo, **(extra or {})},
+        )
+    return CollectedSource(
+        source_id=source_id,
+        status="ok",
+        path=target,
+        rows=source_file.rows,
+        previous_rows=source_file.rows,
+        last_success=source_file.generation_date,
+        persisted=False,
+        details={
+            "modo": modo,
+            "generation_date": source_file.generation_date,
+            **stale_details(source_file.generation_date, options.max_stale_days),
+            **(extra or {}),
+        },
+    )
+
+
 def collect_all(
     paths: Paths,
     options: RunOptions,
     context: CollectionContext,
     persist: bool,
+    local_fresh: dict[str, float] | None = None,
 ) -> tuple[dict[str, CollectedSource], set[str]]:
     statuses: dict[str, CollectedSource] = {}
+    local_fresh = local_fresh or {}
     for source_id in options.sources:
         if options.skip_collect:
-            target = paths.raw_csv(source_id)
-            try:
-                source_file = _validate(target, source_id, options, 0)
-                statuses[source_id] = CollectedSource(
-                    source_id=source_id,
-                    status="ok",
-                    path=target,
-                    rows=source_file.rows,
-                    previous_rows=source_file.rows,
-                    last_success=source_file.generation_date,
-                    persisted=False,
-                    details={
-                        "modo": "dados existentes",
-                        **stale_details(
-                            source_file.generation_date, options.max_stale_days
-                        ),
-                    },
-                )
-                logger.info("%s: usando dados existentes (%s linhas).", source_id, source_file.rows)
-            except Exception as exc:
-                statuses[source_id] = CollectedSource(
-                    source_id=source_id,
-                    status="falhou",
-                    path=target if target.exists() else None,
-                    last_error=str(exc),
-                    details={"modo": "dados existentes"},
-                )
-                logger.warning("%s: dados existentes inválidos: %s", source_id, exc)
+            statuses[source_id] = _dados_existentes(source_id, paths, options, "dados existentes")
+            if statuses[source_id].ok:
+                logger.info("%s: usando dados existentes (%s linhas).", source_id, statuses[source_id].rows)
+            else:
+                logger.warning("%s: dados existentes inválidos: %s", source_id, statuses[source_id].last_error)
+            continue
+
+        if source_id in local_fresh:
+            horas = round(local_fresh[source_id], 1)
+            statuses[source_id] = _dados_existentes(
+                source_id,
+                paths,
+                options,
+                "coleta local",
+                {"coleta_local_horas": horas},
+            )
+            logger.info(
+                "%s: coletado pelo Pi há %.1f h; não será coletado de novo no GitHub.",
+                source_id,
+                horas,
+            )
             continue
 
         if source_id == "caixa":
