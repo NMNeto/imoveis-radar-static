@@ -103,13 +103,14 @@ PY
 
 coletar_bb() {
     local destino="$REPO_DIR/data/raw/bb"
-    local temporario linhas_novas linhas_atuais
+    local temporario linhas_novas linhas_atuais anuncios_portal anuncios_coletados
     mkdir -p "$destino"
     temporario="$(mktemp -d)"
     log "BB: baixando catálogo (detalhes reaproveitados)…"
+    # tee guarda o log do coletor para comparar com o total que o portal mostra.
     if ! SOURCE_OUTPUT_DIR="$temporario" SOURCE_DATE_PREFIX="" SOURCE_CSV_ONLY=1 \
         SOURCE_PREVIOUS_CSV="$ARQUIVO_BB" \
-        "$PYTHON" scripts/imoveis_radar/collectors/extrair_bb.py; then
+        "$PYTHON" scripts/imoveis_radar/collectors/extrair_bb.py 2>&1 | tee "$temporario/coleta.log"; then
         log "BB: coleta falhou; arquivo atual preservado"
         rm -rf "$temporario"
         return 1
@@ -119,18 +120,34 @@ coletar_bb() {
         rm -rf "$temporario"
         return 1
     fi
-    linhas_novas=$(wc -l < "$temporario/imoveis_bb_geral.csv")
+
+    # "Encontramos N imóveis" é o total que o portal mostra (anúncios, não imóveis).
+    # "Total de imóveis no catálogo: X" é quantos cards o coletor enxergou.
+    anuncios_portal=$(grep -oE 'Encontramos [0-9.]+' "$temporario/coleta.log" | tail -1 | tr -dc '0-9')
+    anuncios_coletados=$(grep -oE 'Total de imóveis no catálogo: [0-9]+' "$temporario/coleta.log" | tail -1 | tr -dc '0-9')
+    linhas_novas=$(( $(wc -l < "$temporario/imoveis_bb_geral.csv") - 1 ))
     linhas_atuais=0
-    [[ -f "$ARQUIVO_BB" ]] && linhas_atuais=$(wc -l < "$ARQUIVO_BB")
-    # Nunca substitui por uma coleta parcial (o CSV é gravado em checkpoints).
-    if (( linhas_atuais > 0 && linhas_novas < linhas_atuais * 7 / 10 )); then
+    [[ -f "$ARQUIVO_BB" ]] && linhas_atuais=$(( $(wc -l < "$ARQUIVO_BB") - 1 ))
+
+    log "BB: portal mostrou ${anuncios_portal:-?} anúncios; coletados ${anuncios_coletados:-?}; imóveis únicos $linhas_novas (anúncios repetidos do mesmo ID: $(( ${anuncios_coletados:-0} - linhas_novas )))"
+
+    # Coleta incompleta: o coletor viu menos anúncios do que o portal mostrava.
+    if [[ -n "$anuncios_portal" && -n "$anuncios_coletados" ]] \
+        && (( anuncios_coletados < anuncios_portal * 95 / 100 )); then
+        log "BB: coleta parcial ($anuncios_coletados de $anuncios_portal anúncios); mantendo a anterior"
+        rm -rf "$temporario"
+        return 1
+    fi
+
+    # Sem o total do portal, mantém a regra antiga de 70% das linhas.
+    if [[ -z "$anuncios_portal" ]] && (( linhas_atuais > 0 && linhas_novas < linhas_atuais * 7 / 10 )); then
         log "BB: coleta suspeita ($linhas_novas linhas contra $linhas_atuais); mantendo a anterior"
         rm -rf "$temporario"
         return 1
     fi
+
     mv "$temporario/imoveis_bb_geral.csv" "$ARQUIVO_BB"
     rm -rf "$temporario"
-    log "BB: $((linhas_novas - 1)) imóveis"
     COLETADOS+=("bb")
     git status --porcelain -- "$ARQUIVO_BB" | grep -q . && ALTERADOS+=("$ARQUIVO_BB")
     return 0
