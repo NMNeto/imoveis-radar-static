@@ -17,7 +17,6 @@ import unicodedata
 from datetime import datetime
 from urllib.parse import urlparse
 
-from playwright.sync_api import sync_playwright
 
 BASE = "https://www.itau.com.br/imoveis-itau"
 DATE_PREFIX = os.environ.get("SOURCE_DATE_PREFIX", datetime.now().strftime("%Y.%m.%d_"))
@@ -243,6 +242,9 @@ def salvar_csv(rows):
 
 def coletar():
     max_pages = int(os.environ.get("MAX_ITAU_PAGES", "0") or 0)
+    # Import tardio: testes e validadores não precisam do Playwright instalado.
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
