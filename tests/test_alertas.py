@@ -197,3 +197,28 @@ def test_sem_commit_conhecido_a_falha_aparece():
         resumo, now=NOW, fresh_source=lambda fonte: None, fresh_hours=30
     )
     assert [p.fonte for p in problemas] == ["bb"]
+
+
+def test_resumo_separa_publicadas_e_mantidas():
+    from enviar_alerta_email import resumo_fontes
+
+    resumo = _summary(
+        caixa={"status": "ok"},
+        bb={"status": "ok"},
+        santander={"status": "ok"},
+        itau={"status": "falhou", "mantido_anterior": True, "erros_validacao": 301},
+    )
+    publicadas, mantidas = resumo_fontes(resumo)
+    assert publicadas == ["caixa", "bb", "santander"]
+    assert mantidas == ["itau"]
+
+
+def test_email_explica_fonte_que_nao_entrou():
+    resumo = _summary(
+        caixa={"status": "ok", "rows": 22892},
+        itau={"status": "falhou", "mantido_anterior": True, "last_error": "validação: 301 erro(s)"},
+    )
+    problemas = check_summary(resumo, now=NOW)
+    _, corpo = build_message(resumo, problemas)
+    assert "Publicadas com dados desta execução: caixa" in corpo
+    assert "Mantidas com a versão anterior: itau" in corpo

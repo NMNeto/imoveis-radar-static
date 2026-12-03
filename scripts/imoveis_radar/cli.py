@@ -42,6 +42,7 @@ from .geo import (
 )
 from .locations import canonicalize_locations
 from .model import (
+    invalid_sources,
     apply_history_timestamps,
     build_item,
     build_meta,
@@ -461,6 +462,30 @@ def _run_locked(paths: Paths, options: RunOptions) -> int:
         geocode_stats = geocode_missing(items, cache, paths, options)
         for item in items:
             attach_coordinates(item, cache)
+
+        # Uma fonte com erro não derruba as outras: ela volta para a versão
+        # publicada anteriormente e o alerta explica o que aconteceu.
+        erros_por_fonte = invalid_sources(items)
+        for fonte, erros in erros_por_fonte.items():
+            logger.error(
+                "%s: %s erro(s) de validação; mantendo a versão anterior desta fonte. Ex.: %s",
+                fonte,
+                len(erros),
+                erros[0],
+            )
+            status = statuses.get(fonte)
+            if status is not None:
+                status.status = "falhou"
+                status.last_error = f"validação: {len(erros)} erro(s); ex.: {erros[0]}"
+                status.details["mantido_anterior"] = True
+                status.details["erros_validacao"] = len(erros)
+            successful.discard(fonte)
+        if erros_por_fonte:
+            items = [item for item in items if item.get("fonte") not in erros_por_fonte]
+            for fonte in erros_por_fonte:
+                items.extend(_retained_items(fonte, previous_items, config, cache))
+            items, _ = canonicalize_locations(items)
+            items, _ = dedupe_items(items)
 
         items = sort_items_deterministic(items)
         errors = validate_items(items)
