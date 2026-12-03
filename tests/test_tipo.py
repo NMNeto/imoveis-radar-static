@@ -40,13 +40,13 @@ def test_santander_so_com_o_titulo_da_pagina():
 
 def test_titulo_do_santander():
     assert tipo_da_pagina("Apartamento") == "apartamento"
-    assert tipo_da_pagina("Sala Comercial") == "sala comercial"
+    assert tipo_da_pagina("Sala Comercial") == "sala"
     assert tipo_da_pagina("") is None
     assert tipo_da_pagina(None) is None
 
 
 def test_tipo_do_imovel_prefere_titulo_da_pagina_do_santander():
-    assert tipo_do_imovel({"fonte": "santander", "descricao": "a. OCUPADO"}, "Sala Comercial") == "sala comercial"
+    assert tipo_do_imovel({"fonte": "santander", "descricao": "a. OCUPADO"}, "Sala Comercial") == "sala"
     assert tipo_do_imovel({"fonte": "caixa", "descricao": "Casa, 50 m2"}) == "casa"
 
 
@@ -62,3 +62,9 @@ def test_carrega_so_titulos_validos(tmp_path):
     )
     paths = Paths(root=tmp_path, data=tmp_path / "data", public=tmp_path / "public")
     assert carregar_titulos_santander(paths) == {"1": "Apartamento"}
+
+
+def test_genericos_da_caixa_nao_viram_tipo():
+    assert tipo_do_imovel({"fonte": "caixa", "descricao": "Imóvel, 30 m2"}) is None
+    assert tipo_do_imovel({"fonte": "caixa", "descricao": "Outros, 10 m2"}) is None
+    assert tipo_do_imovel({"fonte": "caixa", "descricao": "Comercial, 60 m2"}) is None

@@ -24,6 +24,8 @@ _NORMALIZA = {
     "residência": "casa",
     "residencia": "casa",
 }
+#: Palavras que aparecem no início da descrição mas não dizem o tipo do imóvel.
+_GENERICOS = {"imovel", "imóvel", "outros", "outro", "comercial", "uma", "unidade", "n", "id", "observacoes"}
 _PADROES_BB = (
     rf"ASSIM\s+DESCRITO\s*:\s*(?:um\s+|uma\s+)?{_TIPO}\b",
     rf"Im[óo]vel\s+(?:urbano|rural)?\s*[:,]?\s*(?:residencial|comercial)?\s*[:,]?\s*(?:um\s+|uma\s+)?{_TIPO}\b",
@@ -45,6 +47,10 @@ def _primeiro_tipo(texto: str) -> str | None:
     return _normaliza(m.group(1)) if m else None
 
 
+def _sem_genericos(tipo: str | None) -> str | None:
+    return None if tipo is None or tipo in _GENERICOS else tipo
+
+
 def tipo_bb(descricao: str) -> str | None:
     texto = re.sub(r"ID\s*\d+", " ", descricao or "")
     for padrao in _PADROES_BB:
@@ -61,7 +67,7 @@ def tipo_do_imovel(item: dict, titulo_pagina: str | None = None) -> str | None:
         return tipo_da_pagina(titulo_pagina)
     descricao = item.get("descricao") or ""
     if fonte in ("caixa", "itau"):
-        return _primeiro_tipo(descricao)
+        return _sem_genericos(_primeiro_tipo(descricao))
     if fonte == "bb":
         return tipo_bb(descricao)
     return None
@@ -73,7 +79,7 @@ def tipo_da_pagina(titulo: str | None) -> str | None:
         return None
     texto = titulo.strip()
     if re.search(r"\bsala\s+comercial\b", texto, re.I):
-        return "sala comercial"
+        return "sala"
     m = re.match(rf"\s*{_TIPO}\b", texto, re.I)
     return _normaliza(m.group(1)) if m else texto.lower()
 

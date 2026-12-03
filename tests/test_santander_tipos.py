@@ -20,7 +20,7 @@ PAGINA = """
 
 def test_le_so_o_titulo_da_pagina_de_detalhe_e_nao_os_cards():
     assert st.titulo_do_html(PAGINA) == "Sala Comercial"
-    assert tipo_da_pagina(st.titulo_do_html(PAGINA)) == "sala comercial"
+    assert tipo_da_pagina(st.titulo_do_html(PAGINA)) == "sala"
 
 
 def test_pagina_sem_titulo_devolve_none():
