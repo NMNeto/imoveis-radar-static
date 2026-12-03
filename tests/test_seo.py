@@ -249,3 +249,11 @@ def test_verification_file_has_short_cache_rule():
     text = (PUBLIC / "_headers").read_text(encoding="utf-8")
     assert "/google*.html" in text
     assert "max-age=300" in text.split("/google*.html", 1)[1]
+
+
+def test_robots_bloqueia_filtros_da_home_mas_nao_as_paginas_de_seo():
+    robots = (PUBLIC / "robots.txt").read_text(encoding="utf-8")
+    assert "Disallow: /?*" in robots
+    assert "Disallow: /imoveis" not in robots
+    assert "Disallow: /\n" not in robots
+    assert "Sitemap: https://imovanta.com.br/sitemap.xml" in robots

@@ -5,8 +5,13 @@ Allow: /
 # O CSV é um download em massa, não uma página de conteúdo.
 Disallow: /data/busca_imoveis.csv
 
-# Estados voláteis da interface (ordenação e área do mapa).
-# Essas URLs têm canonical apontando para a página correspondente.
+# Filtros da página inicial (uf, cidade, fonte, preço, q, sort, bbox...) são
+# gravados na URL pelo app.  Têm canonical para "/" e não são conteúdo próprio:
+# o GSC as reportava como "Página com redirecionamento".  As páginas de SEO
+# (/imoveis/...) não usam query string e continuam rastreáveis.
+Disallow: /?*
+
+# Estados voláteis em outras páginas (ordenação, área do mapa, exclusões).
 Disallow: /*?*sort=
 Disallow: /*?*bbox=
 Disallow: /*?*exclusoes=
