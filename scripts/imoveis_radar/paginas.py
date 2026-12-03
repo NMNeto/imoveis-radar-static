@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 
 SITE_URL = "https://imovanta.com.br"
 MIN_CITY_ITEMS = 10
+MIN_BAIRRO_ITEMS = 10
 CARDS_PAGE = 12
 CARDS_HOME = 24
 IMAGE_PLACEHOLDER = "/static/placeholder.svg"
@@ -339,6 +340,9 @@ class PageSpec:
     app_url: str
     links_title: str = ""
     links: list[tuple[str, str]] = field(default_factory=list)
+    bairros_title: str = ""
+    bairros: list[tuple[str, str]] = field(default_factory=list)
+    total: int = 0
 
 
 def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> list[PageSpec]:
@@ -361,6 +365,14 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
         display_city.setdefault(key, {})
         display_city[key][cidade] = display_city[key].get(cidade, 0) + 1
 
+    bairro_groups: dict[tuple[str, str, str], list[dict]] = {}
+    for item in items:
+        uf = str(item.get("uf") or "").upper()
+        cidade = title_case(item.get("cidade") or "")
+        bairro = title_case(item.get("bairro") or "")
+        if uf and cidade and bairro:
+            bairro_groups.setdefault((uf, cidade, bairro), []).append(item)
+
     city_slugs: dict[tuple[str, str], str] = {}
     used: set[str] = set()
     for key in sorted(by_city):
@@ -372,6 +384,30 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
             counter += 1
         used.add(slug)
         city_slugs[key] = slug
+
+    bairro_slugs: dict[tuple[str, str, str], str] = {}
+    bairros_por_cidade: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+    for key in sorted(by_city):
+        if len(by_city[key]) < min_city_items:
+            continue
+        candidatos = sorted(
+            (bkey for bkey in bairro_groups if bkey[0] == key[0] and bkey[1] == key[1]
+             and len(bairro_groups[bkey]) >= MIN_BAIRRO_ITEMS),
+            key=lambda bkey: -len(bairro_groups[bkey]),
+        )
+        usados_na_cidade: set[str] = set()
+        for bkey in candidatos:
+            base = slugify(bkey[2])
+            if not base:
+                continue
+            slug, counter = base, 2
+            while slug in usados_na_cidade:
+                slug = f"{base}-{counter}"
+                counter += 1
+            usados_na_cidade.add(slug)
+            bairro_slugs[bkey] = slug
+        if usados_na_cidade:
+            bairros_por_cidade[key] = [bkey for bkey in candidatos if bkey in bairro_slugs]
 
     # Hub nacional
     hub_links = [(f"/imoveis/{uf.lower()}/", f"{UF_NAMES.get(uf, uf)} ({num(len(group))})")
@@ -442,9 +478,17 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
             if other_key[0] == uf and other_key != key and len(other) >= min_city_items
         ]
         siblings.sort(key=lambda pair: -pair[1])
+        bairros_cidade = bairros_por_cidade.get(key, [])
         specs.append(
             PageSpec(
                 kind="cidade",
+                total=len(group),
+                bairros_title=f"Bairros em {cidade}",
+                bairros=[
+                    (f"/imoveis/{uf.lower()}/{city_slugs[key]}/{bairro_slugs[bkey]}/",
+                     f"{bkey[2]} ({num(len(bairro_groups[bkey]))})")
+                    for bkey in bairros_cidade
+                ],
                 path=f"/imoveis/{uf.lower()}/{city_slugs[key]}/",
                 title=f"Imóveis de leilão em {cidade}/{uf} — {num(len(group))} ofertas",
                 description=(
@@ -467,6 +511,45 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
                 links=[
                     (f"/imoveis/{uf.lower()}/{city_slugs[other_key]}/", f"{other_key[1]} ({count})")
                     for other_key, count in siblings[:12]
+                ],
+            )
+        )
+
+    # Bairros (dentro de cada cidade com páginas)
+    for bkey, slug in sorted(bairro_slugs.items()):
+        uf, cidade, bairro = bkey
+        group = bairro_groups[bkey]
+        key = (uf, cidade)
+        name = UF_NAMES.get(uf, uf)
+        stats = _stats(group)
+        irmaos = [other for other in bairros_por_cidade.get(key, []) if other != bkey]
+        specs.append(
+            PageSpec(
+                kind="bairro",
+                total=len(group),
+                path=f"/imoveis/{uf.lower()}/{city_slugs[key]}/{slug}/",
+                title=f"Imóveis de leilão em {bairro}, {cidade}/{uf} — {num(len(group))} ofertas",
+                description=(
+                    f"{num(len(group))} imóveis de leilão e retomados no bairro {bairro}, "
+                    f"{cidade}/{uf}. Desconto médio de {pct(stats['desconto_medio'])}; "
+                    f"{stats['financiavel_pct']:.0f}% aceitam financiamento."
+                ),
+                h1=f"Imóveis de leilão em {bairro}, {cidade}/{uf}",
+                place=f"o bairro {bairro}, {cidade}/{uf}",
+                params={"uf": uf, "cidade": cidade, "bairro": bairro},
+                crumbs=[
+                    ("Início", "/"),
+                    ("Imóveis", "/imoveis/"),
+                    (name, f"/imoveis/{uf.lower()}/"),
+                    (cidade, f"/imoveis/{uf.lower()}/{city_slugs[key]}/"),
+                    (bairro, f"/imoveis/{uf.lower()}/{city_slugs[key]}/{slug}/"),
+                ],
+                app_url=f"/?uf={uf}&cidade={quote(cidade, safe='')}&bairro={quote(bairro, safe='')}",
+                links_title=f"Outros bairros em {cidade}",
+                links=[
+                    (f"/imoveis/{uf.lower()}/{city_slugs[key]}/{bairro_slugs[other]}/",
+                     f"{other[2]} ({num(len(bairro_groups[other]))})")
+                    for other in irmaos[:12]
                 ],
             )
         )
@@ -598,7 +681,7 @@ def _intro(spec: PageSpec, stats: dict) -> str:
     fontes = ", ".join(label for label, _ in stats["fontes"][:4])
     bairros = stats["bairros"]
     bairro_text = ""
-    if bairros and spec.kind != "hub":
+    if bairros and spec.kind not in ("hub", "bairro"):
         listed = ", ".join(f"{name} ({count})" for name, count in bairros[:4])
         bairro_text = (
             f" As ofertas se concentram em {listed}, entre outros bairros."
@@ -700,6 +783,7 @@ def render_page(spec: PageSpec, items: list[dict], *, site_url: str = SITE_URL) 
         + "</div>"
         + f'<p class="lp-cta"><a class="btn primary" href="{esc(spec.app_url)}">'
         "Ver todos com filtros e mapa</a></p></section>"
+        + _links_html(spec.bairros_title, spec.bairros)
         + _links_html(spec.links_title, spec.links)
         + '<footer class="lp-foot">'
         '<p><a href="/">Imovanta</a> — imóveis de leilão e retomados da Caixa, '
@@ -782,6 +866,48 @@ def inject_home_cards(public: Path, items: list[dict], *, count: int = CARDS_HOM
     return atomic_write_bytes(path, updated.encode("utf-8"), public)
 
 
+HOME_LINKS_TOP_CITIES = 30
+
+
+def inject_home_links(public: Path, specs: list[PageSpec]) -> bool:
+    """Bloco de links rastreáveis na home: estados e as cidades com mais imóveis."""
+    path = public / "index.html"
+    if not path.exists():
+        return False
+    text = path.read_text(encoding="utf-8")
+    start, end = "<!-- links:inicio -->", "<!-- links:fim -->"
+    if start not in text or end not in text:
+        logger.warning("Marcadores de links ausentes em index.html")
+        return False
+    estados = [spec for spec in specs if spec.kind == "uf"]
+    cidades = sorted(
+        (spec for spec in specs if spec.kind == "cidade"),
+        key=lambda spec: -spec.total,
+    )[:HOME_LINKS_TOP_CITIES]
+    bloco = (
+        '<nav class="lp-links home-links" aria-label="Imóveis por estado e cidade">'
+        '<h2 class="lp-links-title">Imóveis de leilão por estado</h2>'
+        '<div class="lp-chips">'
+        + "".join(
+            f'<a class="chip" href="{esc(spec.path)}">{esc(spec.place)}</a>'
+            for spec in estados
+        )
+        + "</div>"
+        '<h2 class="lp-links-title">Cidades com mais imóveis</h2>'
+        '<div class="lp-chips">'
+        + "".join(
+            f'<a class="chip" href="{esc(spec.path)}">{esc(spec.place)} ({num(spec.total)})</a>'
+            for spec in cidades
+        )
+        + "</div>"
+        "</nav>"
+    )
+    before, rest = text.split(start, 1)
+    _, after = rest.split(end, 1)
+    updated = f"{before}{start}{bloco}{end}{after}"
+    return atomic_write_bytes(path, updated.encode("utf-8"), public)
+
+
 def generate(
     public: Path,
     items: list[dict],
@@ -804,16 +930,18 @@ def generate(
             written += 1
     removed = _cleanup(public, keep)
     home_changed = inject_home_cards(public, items)
+    home_links_changed = inject_home_links(public, specs)
     summary = {
         "paginas": len(specs),
         "gravadas": written,
         "alteradas": changed,
         "removidas": removed,
         "home_cards_alterados": home_changed,
+        "home_links_alterados": home_links_changed,
         "segundos": round((datetime.now() - started).total_seconds(), 1),
         "tipos": {
             kind: sum(1 for spec in specs if spec.kind == kind)
-            for kind in ("hub", "uf", "cidade", "banco")
+            for kind in ("hub", "uf", "cidade", "bairro", "banco")
         },
     }
     logger.info(
