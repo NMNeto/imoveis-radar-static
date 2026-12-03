@@ -76,6 +76,18 @@ def normalizar_endereco(texto):
     return " ".join(text.split()).upper()
 
 
+def localizacao_do_endereco(address):
+    """Extrai (cidade, UF) do fim do endereço completo ("..., SAO BERNARDO DO CAMPO - SP").
+
+    Desde 02/12/2026 o portal mostra "Sob consulta" no lugar da localização do
+    card, sem a UF; o endereço da página de detalhe continua trazendo "cidade - UF".
+    """
+    casamento = re.search(r"([^,]+?)\s*-\s*([A-Z]{2})\s*$", limpar(address))
+    if not casamento:
+        return None
+    return casamento.group(1).strip(), casamento.group(2)
+
+
 def parse_endereco_detalhe(address, cidade, uf):
     """Remove cidade/UF do endereço completo exibido na página de detalhes.
 
@@ -134,6 +146,13 @@ def enriquecer_enderecos(page, rows):
             continue
         try:
             endereco = extrair_endereco_detalhe(page, link)
+            if not limpar(row.get("UF")):
+                derivada = localizacao_do_endereco(endereco)
+                if derivada:
+                    cidade_d, uf_d = derivada
+                    row["UF"] = uf_d
+                    if not limpar(row.get("Cidade")) or row.get("Cidade") == "Sob consulta":
+                        row["Cidade"] = cidade_d
             parsed = parse_endereco_detalhe(endereco, row.get("Cidade"), row.get("UF"))
             if parsed:
                 row["Endereço"] = parsed

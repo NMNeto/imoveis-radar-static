@@ -78,6 +78,9 @@ jobs:
           MAX_IMOVEIS: ${{ inputs.max_imoveis || '' }}
           NO_GEOCODE: ${{ inputs.no_geocode || 'false' }}
         run: |
+          # Sem pipefail, o código do python some atrás do tee e uma validação
+          # que recusa a publicação deixa o job verde (sem alerta).
+          set -o pipefail
           ARGS="--json"
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "$SKIP_COLLECT" = "true" ]; then ARGS="$ARGS --skip-collect"; fi
