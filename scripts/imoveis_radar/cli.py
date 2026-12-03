@@ -13,6 +13,8 @@ from . import paginas as paginas_generator
 from . import publish as publisher
 from . import sitemap as sitemap_generator
 from .collect import CollectionContext, collect_all, local_fresh_sources
+from .tipo import carregar_titulos_santander, tipo_do_imovel
+from .collectors.santander_tipos import id_do_link
 from .config import (
     DEFAULT_CHUNK_SIZE,
     DEFAULT_LOCAL_FRESH_HOURS,
@@ -165,6 +167,7 @@ def _source_items(
     path: Path,
     config: ConfigBundle,
     cache: dict,
+    titulos_santander: dict | None = None,
 ) -> list[dict]:
     items = []
     for raw_id, row in read_source_rows(path):
@@ -179,6 +182,10 @@ def _source_items(
             config.exclude_ids,
         )
         attach_coordinates(item, cache)
+        titulo = None
+        if source_id == "santander" and titulos_santander:
+            titulo = titulos_santander.get(id_do_link(item.get("link", "")))
+        item["tipo"] = tipo_do_imovel(item, titulo)
         items.append(item)
     return items
 
@@ -431,12 +438,15 @@ def _run_locked(paths: Paths, options: RunOptions) -> int:
             logger.error("Nenhuma fonte coletada e não há dados anteriores. Nada a publicar.")
             return 2
 
+        titulos_santander = carregar_titulos_santander(paths)
         items: list[dict] = []
         for source_id in SOURCE_ORDER:
             if source_id in options.sources:
                 status = statuses.get(source_id)
                 if status and status.ok and status.path:
-                    items.extend(_source_items(source_id, status.path, config, cache))
+                    items.extend(
+                        _source_items(source_id, status.path, config, cache, titulos_santander)
+                    )
                     continue
                 logger.warning(
                     "%s: usando os %s itens da versão anterior.",
