@@ -173,6 +173,12 @@
         <span class="field-label">Modalidade</span>
         <select id="f-modalidade"></select>
       </label>
+      <label>
+        <span class="field-label">Tipo</span>
+        <select id="f-tipo">
+          <option value="all">Todos</option>
+        </select>
+      </label>
       <label class="grow">
         <span class="field-label">Buscar</span>
         <div class="search-wrap">
@@ -373,6 +379,7 @@
           <tbody>
             <tr><td>UF / Cidade / Bairro</td><td>Restringe a localização. As opções mudam conforme os outros filtros.</td></tr>
             <tr><td>Fonte</td><td>Mostra só Caixa, Banco do Brasil, Santander ou Itaú.</td></tr>
+            <tr><td>Tipo</td><td>Apartamento, casa, terreno, sala etc. O tipo vem do anúncio: Caixa e Itaú pela descrição, Banco do Brasil pelo texto e Santander pelo título da página. Imóveis sem tipo informado só aparecem com “Todos”.</td></tr>
             <tr><td>Preço máx.</td><td>Limita o preço pedido. Vazio ou 0 significa sem limite.</td></tr>
             <tr><td>Desconto mín.</td><td>Mostra imóveis com desconto calculado maior ou igual ao valor. Imóveis sem avaliação só aparecem se o mínimo for 0.</td></tr>
             <tr><td>Lucro mín.</td><td>Mostra imóveis com lucro estimado maior ou igual ao valor. Imóveis sem avaliação só aparecem se o mínimo for 0.</td></tr>

@@ -11,9 +11,25 @@ const MAP_LAYER_KEY = "imoveis-radar-static:map-layer:v1";
 const QUICK_PRESETS_KEY = "imoveis-radar-static:quick-presets:v1";
 const MOBILE_LAYOUT = "(max-width: 767px)";
 const FILTER_URL_KEYS = [
-  "uf", "cidade", "bairro", "financiamento", "modalidade", "fonte", "q",
+  "uf", "cidade", "bairro", "financiamento", "modalidade", "tipo", "fonte", "q",
   "sort", "preco_max", "desconto_min", "lucro_min", "bbox", "exclusoes",
 ];
+
+const TIPO_LABELS = {
+  apartamento: "Apartamento",
+  casa: "Casa",
+  terreno: "Terreno",
+  sala: "Sala comercial",
+  loja: "Loja",
+  predio: "Prédio",
+  galpao: "Galpão",
+  chacara: "Chácara",
+  kitnet: "Kitnet",
+};
+
+function tipoLabel(value) {
+  return TIPO_LABELS[value] || String(value).charAt(0).toUpperCase() + String(value).slice(1);
+}
 
 const DEFAULTS = {
   uf: "all",
@@ -25,6 +41,7 @@ const DEFAULTS = {
   lucro_min: 0,
   financiamento: "all",
   modalidade: "all",
+  tipo: "all",
   fonte: "all",
   q: "",
   bbox: "",
@@ -429,6 +446,7 @@ const FILTER_CONTROL_SELECTORS = {
   lucro_min: "#f-lucro-min",
   financiamento: "#f-financiamento",
   modalidade: "#f-modalidade",
+  tipo: "#f-tipo",
   q: "#f-q",
 };
 
@@ -443,6 +461,7 @@ function countActiveFilters(filters) {
   if (Number(filters.lucro_min) > 0) count += 1;
   if (filters.financiamento !== "all") count += 1;
   if (filters.modalidade !== "all") count += 1;
+  if (filters.tipo !== "all") count += 1;
   if (filters.q) count += 1;
   return count;
 }
@@ -467,6 +486,7 @@ function updateActiveFilterControls() {
     lucro_min: Number(filters.lucro_min) > 0,
     financiamento: filters.financiamento !== "all",
     modalidade: filters.modalidade !== "all",
+    tipo: filters.tipo !== "all",
     q: Boolean(filters.q),
   };
   for (const [key, selector] of Object.entries(FILTER_CONTROL_SELECTORS)) {
@@ -723,7 +743,7 @@ function hasURLFilterParams() {
 function filtersFromURL() {
   const params = new URLSearchParams(window.location.search);
   const filters = { ...DEFAULTS };
-  for (const key of ["uf", "cidade", "bairro", "financiamento", "modalidade", "fonte", "q", "sort"]) {
+  for (const key of ["uf", "cidade", "bairro", "financiamento", "modalidade", "tipo", "fonte", "q", "sort"]) {
     const value = params.get(key);
     if (value !== null && value !== "") filters[key] = value;
   }
@@ -752,6 +772,7 @@ function syncURL(filters) {
   if (Number(filters.lucro_min) > 0) set("lucro_min", filters.lucro_min);
   if (filters.financiamento !== "all") set("financiamento", filters.financiamento);
   if (filters.modalidade !== "all") set("modalidade", filters.modalidade);
+  if (filters.tipo !== "all") set("tipo", filters.tipo);
   if (filters.q) set("q", filters.q);
   if (filters.sort && filters.sort !== DEFAULTS.sort) set("sort", filters.sort);
   if (filters.bbox) set("bbox", filters.bbox);
@@ -1235,6 +1256,9 @@ function filterItems(items, params, applyExclusions = true) {
   const cidadeValue = cidade.toLowerCase() === "all" ? null : normText(cidade);
   const bairroValue = bairro.toLowerCase() === "all" ? null : normText(bairro);
   const modalidadeValue = modalidade.toLowerCase() === "all" ? null : normText(modalidade);
+  const tipo = String(params.tipo || "all").trim();
+  // Imóveis sem tipo informado não aparecem quando um tipo está selecionado.
+  const tipoValue = tipo.toLowerCase() === "all" ? null : normText(tipo);
   const fonteValue = fonte === "all" ? null : fonte;
 
   return items.filter((item) => {
@@ -1256,6 +1280,7 @@ function filterItems(items, params, applyExclusions = true) {
     if (financiamento === "sim" && normText(item.financiamento) !== "SIM") return false;
     if (financiamento === "nao" && normText(item.financiamento) === "SIM") return false;
     if (modalidadeValue && normText(item.modalidade) !== modalidadeValue) return false;
+    if (tipoValue && normText(item.tipo) !== tipoValue) return false;
     if (fonteValue && (item.fonte || "caixa") !== fonteValue) return false;
     if (bboxValues) {
       const [minLat, minLng, maxLat, maxLng] = bboxValues;
@@ -1597,6 +1622,19 @@ function populateModalidades(preferred = state.filters.modalidade, values = null
   state.filters.modalidade = current;
 }
 
+function populateTipos(preferred = state.filters.tipo, values = null) {
+  const tipos = Array.isArray(values)
+    ? values
+    : uniqueSorted((state.allItems || []).map((item) => item.tipo).filter(Boolean));
+  const select = $("#f-tipo");
+  select.innerHTML = [`<option value="all">Todos</option>`]
+    .concat(tipos.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(tipoLabel(value))}</option>`))
+    .join("");
+  const current = canonicalOption(tipos, preferred);
+  select.value = current;
+  state.filters.tipo = current;
+}
+
 function populateFontes(preferred = state.filters.fonte) {
   const fontes = state.meta?.fontes || [];
   const select = $("#f-fonte");
@@ -1623,6 +1661,7 @@ function readFilters() {
     lucro_min: numberOr($("#f-lucro-min").value, DEFAULTS.lucro_min),
     financiamento: $("#f-financiamento").value,
     modalidade: $("#f-modalidade").value,
+    tipo: $("#f-tipo").value,
     fonte: $("#f-fonte").value,
     q: $("#f-q").value.trim(),
     bbox: state.mapFilter ? state.bbox : "",
@@ -1636,6 +1675,7 @@ function applyFiltersToInputs(filters) {
   populateCities(filters.cidade);
   populateBairros(filters.bairro);
   populateModalidades(filters.modalidade);
+  populateTipos(filters.tipo);
   populateFontes(filters.fonte);
   $("#f-preco-max").value = filters.preco_max ? filters.preco_max : "";
   $("#f-desconto-min").value = filters.desconto_min ? filters.desconto_min : "";
@@ -1683,11 +1723,14 @@ function refreshFacets() {
     const modalityParams = { ...filters, modalidade: "all" };
     const modalityItems = filterItems(state.allItems, modalityParams, applyExclusions);
     const modalidades = uniqueSorted(modalityItems.map((item) => item.modalidade));
+    const tipoItems = filterItems(state.allItems, { ...filters, tipo: "all" }, applyExclusions);
+    const tipos = uniqueSorted(tipoItems.map((item) => item.tipo).filter(Boolean));
     state.facets = {
       ufs,
       cidades,
       bairros,
       modalidades,
+      tipos,
       total: locationItems.length,
     };
     applyFacets();
@@ -1704,16 +1747,19 @@ function applyFacets() {
     cidade: comboValue("#combo-cidade"),
     bairro: comboValue("#combo-bairro"),
     modalidade: $("#f-modalidade").value,
+    tipo: $("#f-tipo").value,
   };
   populateUfs(before.uf, facets.ufs);
   populateCities(before.cidade, facets.cidades);
   populateBairros(before.bairro, facets.bairros);
   populateModalidades(before.modalidade, facets.modalidades);
+  populateTipos(before.tipo, facets.tipos);
   const after = {
     uf: comboValue("#combo-uf"),
     cidade: comboValue("#combo-cidade"),
     bairro: comboValue("#combo-bairro"),
     modalidade: $("#f-modalidade").value,
+    tipo: $("#f-tipo").value,
   };
   const changed = Object.keys(before).some((key) => before[key] !== after[key]);
   if (changed) fetchProperties();
@@ -2581,6 +2627,10 @@ function bindEvents() {
     scheduleFacets();
   });
   $("#f-modalidade").addEventListener("change", () => {
+    scheduleFetch();
+    scheduleFacets();
+  });
+  $("#f-tipo").addEventListener("change", () => {
     scheduleFetch();
     scheduleFacets();
   });
