@@ -22,7 +22,7 @@ set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
-FONTES="${FONTES:-caixa bb}"
+FONTES="${FONTES:-caixa bb santander-tipos}"
 DRY_RUN=0
 GIT_PUSH="${GIT_PUSH:-1}"
 
@@ -153,12 +153,29 @@ coletar_bb() {
     return 0
 }
 
+coletar_santander_tipos() {
+    local csv="$REPO_DIR/data/raw/santander/santander_imoveis_geral.csv"
+    local saida="$REPO_DIR/data/raw/santander/tipos_santander.json"
+    if [[ ! -f "$csv" ]]; then
+        log "Santander tipos: CSV do Santander ausente"
+        return 1
+    fi
+    log "Santander: lendo o tipo nas páginas de detalhe (até ${SANTANDER_TIPOS_MAX:-400})…"
+    if ! "$PYTHON" scripts/imoveis_radar/collectors/santander_tipos.py \
+        --csv "$csv" --out "$saida" --max "${SANTANDER_TIPOS_MAX:-400}"; then
+        log "Santander tipos: leitura falhou; arquivo atual preservado"
+        return 1
+    fi
+    git status --porcelain -- "$saida" | grep -q . && ALTERADOS+=("$saida")
+    return 0
+}
+
 for fonte in $FONTES; do
     case "$fonte" in
-        caixa|bb) ;;
+        caixa|bb|santander-tipos) ;;
         *) log "fonte desconhecida: $fonte"; FALHAS=$((FALHAS + 1)); continue ;;
     esac
-    if ! "coletar_$fonte"; then
+    if ! "coletar_${fonte//-/_}"; then
         FALHAS=$((FALHAS + 1))
     fi
 done

@@ -130,7 +130,7 @@ def test_generate_writes_pages_and_is_idempotent(tmp_path):
         encoding="utf-8",
     )
     first = paginas.generate(public, _items())
-    assert first["paginas"] == 9  # hub + 3 UFs + 2 cidades + 3 bancos
+    assert first["paginas"] == 11  # hub + 3 UFs + 2 cidades + 2 bairros + 3 bancos
     assert (public / "imoveis" / "rj" / "rio-de-janeiro" / "index.html").exists()
     assert "cards:inicio" in (public / "index.html").read_text(encoding="utf-8")
     assert '<article class="card"' in (public / "index.html").read_text(encoding="utf-8")
@@ -207,3 +207,50 @@ def test_internal_links_point_to_existing_pages(tmp_path):
             if not (target / "index.html").exists():
                 broken.append((str(path.relative_to(public)), href))
     assert not broken, broken
+
+
+def test_bairro_com_minimo_gera_pagina_e_abaixo_nao():
+    items = [_item(f"c{i}", "RJ", "RIO DE JANEIRO", bairro="TIJUCA") for i in range(10)]
+    items += [_item(f"r{i}", "RJ", "RIO DE JANEIRO", bairro="RARO") for i in range(9)]
+    items += [_item(f"x{i}", "RJ", "RIO DE JANEIRO") for i in range(10)]
+    paths = {spec.path for spec in paginas.build_specs(items) if spec.kind == "bairro"}
+    assert "/imoveis/rj/rio-de-janeiro/tijuca/" in paths
+    assert not any("raro" in path for path in paths)
+
+
+def test_pagina_de_bairro_tem_breadcrumb_canonical_e_link_de_volta(tmp_path):
+    public = tmp_path / "public"
+    public.mkdir()
+    (public / "index.html").write_text("<html></html>", encoding="utf-8")
+    items = [_item(f"c{i}", "RJ", "RIO DE JANEIRO", bairro="TIJUCA") for i in range(10)]
+    paginas.generate(public, items)
+    html = _html(public / "imoveis/rj/rio-de-janeiro/tijuca/index.html")
+    assert 'rel="canonical" href="https://imovanta.com.br/imoveis/rj/rio-de-janeiro/tijuca/"' in html
+    assert "Imóveis de leilão em Tijuca, Rio de Janeiro/RJ" in html
+    assert 'href="/imoveis/rj/rio-de-janeiro/"' in html  # volta para a cidade
+
+
+def test_cidade_linka_os_bairros(tmp_path):
+    public = tmp_path / "public"
+    public.mkdir()
+    (public / "index.html").write_text("<html></html>", encoding="utf-8")
+    items = [_item(f"c{i}", "RJ", "RIO DE JANEIRO", bairro="TIJUCA") for i in range(10)]
+    items += [_item(f"d{i}", "RJ", "RIO DE JANEIRO", bairro="CENTRO") for i in range(10)]
+    paginas.generate(public, items)
+    html = _html(public / "imoveis/rj/rio-de-janeiro/index.html")
+    assert 'href="/imoveis/rj/rio-de-janeiro/tijuca/"' in html
+    assert "Bairros em Rio De Janeiro" in html or "Bairros em Rio de Janeiro" in html
+
+
+def test_home_recebe_links_de_estados_e_cidades(tmp_path):
+    public = tmp_path / "public"
+    public.mkdir()
+    (public / "index.html").write_text(
+        "<html><body><main></main>\n  <!-- links:inicio --><!-- links:fim -->\n</body></html>",
+        encoding="utf-8",
+    )
+    paginas.generate(public, _items())
+    html = _html(public / "index.html")
+    assert 'href="/imoveis/rj/"' in html
+    assert 'href="/imoveis/rj/rio-de-janeiro/"' in html
+    assert "Imóveis de leilão por estado" in html
