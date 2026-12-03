@@ -363,3 +363,16 @@ def test_collect_all_nao_coleta_fonte_fresca_do_pi(monkeypatch, tmp_path):
     assert statuses["caixa"].details["modo"] == "coleta local"
     assert statuses["caixa"].details["coleta_local_horas"] == 5.0
     assert statuses["caixa"].details["generation_date"] == "2026-11-30"
+
+
+def test_invalid_sources_isola_so_a_fonte_com_erro():
+    from imoveis_radar.model import invalid_sources
+
+    base = {"link": "https://x", "imagem": "", "endereco": "Rua", "preco": 1.0,
+            "modalidade": "Leilão", "primeira_visao": "2026-12-01T00:00:00",
+            "atualizado_em": "2026-12-01T00:00:00", "excluido": False, "motivo_exclusao": None}
+    bom = {**base, "id": "caixa:1", "id_fonte": "1", "fonte": "caixa", "uf": "RJ", "cidade": "Rio"}
+    ruim = {**base, "id": "itau:9", "id_fonte": "9", "fonte": "itau", "uf": "", "cidade": "Sob consulta"}
+    erros = invalid_sources([bom, ruim])
+    assert set(erros) == {"itau"}
+    assert erros["itau"]

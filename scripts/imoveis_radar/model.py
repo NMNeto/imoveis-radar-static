@@ -561,6 +561,19 @@ def sort_items_deterministic(items: list[dict]) -> list[dict]:
     return sorted(items, key=lambda item: order.get(item.get("fonte", "caixa"), 99))
 
 
+def invalid_sources(items: list[dict]) -> dict[str, list[str]]:
+    """Valida cada fonte separadamente.  Devolve ``{fonte: [erros]}`` só das inválidas."""
+    grupos: dict[str, list[dict]] = {}
+    for item in items:
+        grupos.setdefault(item.get("fonte"), []).append(item)
+    invalidas: dict[str, list[str]] = {}
+    for fonte, grupo in grupos.items():
+        erros = validate_items(grupo)
+        if erros:
+            invalidas[fonte] = erros
+    return invalidas
+
+
 def validate_items(items: list[dict]) -> list[str]:
     """Valida tipos e campos obrigatórios.  Retorna lista de erros."""
     errors: list[str] = []

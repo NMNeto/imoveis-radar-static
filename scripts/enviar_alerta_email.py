@@ -42,6 +42,18 @@ def run_url() -> str:
     return os.environ.get("ALERT_RUN_URL", "")
 
 
+def resumo_fontes(summary: dict) -> tuple[list[str], list[str]]:
+    """Separa as fontes publicadas agora das que ficaram com a versão anterior."""
+    publicadas, mantidas = [], []
+    for fonte_id, fonte in (summary.get("fontes") or {}).items():
+        fonte = fonte or {}
+        if fonte.get("status") == "ok" and not fonte.get("mantido_anterior"):
+            publicadas.append(fonte_id)
+        elif fonte.get("status") in ("falhou", "erro") or fonte.get("mantido_anterior"):
+            mantidas.append(fonte_id)
+    return publicadas, mantidas
+
+
 def build_message(
     summary: dict,
     problemas: list,
@@ -53,8 +65,13 @@ def build_message(
     fontes = ", ".join(problema.fonte for problema in problemas) or "sem detalhe"
     assunto = f"{prefix} Falha na atualização ({fontes})"
 
+    publicadas, mantidas = resumo_fontes(summary)
     linhas = [
         "A atualização automática do Imovanta encontrou problema(s):",
+        "",
+        "Resumo:",
+        f"  Publicadas com dados desta execução: {', '.join(publicadas) or 'nenhuma'}",
+        f"  Mantidas com a versão anterior: {', '.join(mantidas) or 'nenhuma'}",
         "",
         describe(summary, problemas, max_stale_days),
         "",
