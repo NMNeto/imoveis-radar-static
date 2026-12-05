@@ -22,7 +22,7 @@ set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
-FONTES="${FONTES:-caixa bb bradesco santander-tipos}"
+FONTES="${FONTES:-caixa bb bradesco inter santander-tipos}"
 DRY_RUN=0
 GIT_PUSH="${GIT_PUSH:-1}"
 
@@ -184,6 +184,36 @@ coletar_bradesco() {
     return 0
 }
 
+coletar_inter() {
+    local destino="$REPO_DIR/data/raw/inter/imoveis_inter_geral.csv"
+    local temporario novas atuais
+    temporario="$(mktemp -d)"
+    log "Inter: abrindo a vitrine (Cloudflare)…"
+    if ! SOURCE_OUTPUT_DIR="$temporario" SOURCE_DATE_PREFIX="" \
+        "$PYTHON" scripts/imoveis_radar/collectors/extrair_inter.py; then
+        log "Inter: coleta falhou; arquivo atual preservado"
+        rm -rf "$temporario"
+        return 1
+    fi
+    novas=$("$PYTHON" -c "import csv,sys; print(sum(1 for _ in csv.DictReader(open(sys.argv[1],encoding='utf-8-sig',newline=''),delimiter=';')))" "$temporario/imoveis_inter_geral.csv")
+    atuais=0
+    if [[ -f "$destino" ]]; then
+        atuais=$("$PYTHON" -c "import csv,sys; print(sum(1 for _ in csv.DictReader(open(sys.argv[1],encoding='utf-8-sig',newline=''),delimiter=';')))" "$destino")
+    fi
+    if (( atuais > 0 && novas < atuais * 7 / 10 )); then
+        log "Inter: coleta suspeita ($novas contra $atuais); mantendo a anterior"
+        rm -rf "$temporario"
+        return 1
+    fi
+    mkdir -p "$(dirname "$destino")"
+    mv "$temporario/imoveis_inter_geral.csv" "$destino"
+    rm -rf "$temporario"
+    log "Inter: $novas imóveis"
+    COLETADOS+=("inter")
+    git status --porcelain -- "$destino" | grep -q . && ALTERADOS+=("$destino")
+    return 0
+}
+
 coletar_santander_tipos() {
     local csv="$REPO_DIR/data/raw/santander/santander_imoveis_geral.csv"
     local saida="$REPO_DIR/data/raw/santander/tipos_santander.json"
@@ -203,7 +233,7 @@ coletar_santander_tipos() {
 
 for fonte in $FONTES; do
     case "$fonte" in
-        caixa|bb|bradesco|santander-tipos) ;;
+        caixa|bb|bradesco|inter|santander-tipos) ;;
         *) log "fonte desconhecida: $fonte"; FALHAS=$((FALHAS + 1)); continue ;;
     esac
     if ! "coletar_${fonte//-/_}"; then

@@ -39,6 +39,7 @@ SOURCE_LABELS = {
     "santander": "Santander",
     "itau": "Itaú",
     "bradesco": "Bradesco",
+    "inter": "Inter",
 }
 SOURCE_LABELS_PLURAL = {
     "caixa": "Caixa",
@@ -46,6 +47,7 @@ SOURCE_LABELS_PLURAL = {
     "santander": "Santander",
     "itau": "Itaú",
     "bradesco": "Bradesco",
+    "inter": "Inter",
 }
 UF_NAMES = {
     "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas",
