@@ -417,6 +417,21 @@ def _limpa_endereco(endereco: str, cidade: str, uf: str) -> str:
     return texto
 
 
+def _local_de_texto(lote: Lote) -> tuple[str, str]:
+    """Último recurso: acha ``Cidade/UF`` no texto do lote.
+
+    Nem todo título traz o UF no fim; o corpo da página costuma ter
+    ``GOIÂNIA/GO`` ou ``EUNÁPOLIS/BA``.
+    """
+    texto = " ".join(
+        parte for parte in (lote.descricao, lote.endereco, lote.cidade, lote.bairro) if parte
+    )
+    casamento = re.search(r"([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.-]*?)\s*/\s*([A-Z]{2})\b", texto)
+    if not casamento:
+        return "", ""
+    return limpar(casamento.group(1)), casamento.group(2)
+
+
 def _row_do_lote(lote: Lote) -> dict:
     """Linha de CSV no formato do Itaú para um imóvel que só existe no leiloeiro."""
     partes = []
@@ -462,6 +477,7 @@ def mesclar_leiloes(rows: list[dict], max_lotes: int = 0) -> list[dict]:
     por_codigo = {limpar(r.get("Nº do imóvel")): r for r in rows}
     preenchidos = 0
     novos = []
+    descartados = 0
     for codigo in sorted(lotes):
         lote = lotes[codigo]
         row = por_codigo.get(codigo)
@@ -470,8 +486,23 @@ def mesclar_leiloes(rows: list[dict], max_lotes: int = 0) -> list[dict]:
             if preco_atual in ("", "0,00") and lote.preco:
                 row["Preço"] = lote.preco.replace("R$", "").strip()
                 preenchidos += 1
-        else:
-            novos.append(_row_do_lote(lote))
+            continue
+        linha = _row_do_lote(lote)
+        # Sem UF/cidade o item reprova na validação e derruba a fonte inteira.
+        if not limpar(linha["UF"]) or not limpar(linha["Cidade"]):
+            cidade, uf = _local_de_texto(lote)
+            if uf:
+                linha["UF"] = uf
+                if not limpar(linha["Cidade"]):
+                    linha["Cidade"] = cidade
+        if not limpar(linha["UF"]) or not limpar(linha["Cidade"]):
+            descartados += 1
+            continue
+        novos.append(linha)
+    if descartados:
+        logging.warning(
+            "Leilões do Itaú: %s imóveis descartados por não ter UF/cidade", descartados
+        )
     logging.info(
         "Leilões do Itaú: %s lotes, %s preenchidos, %s imóveis novos",
         len(lotes), preenchidos, len(novos),
