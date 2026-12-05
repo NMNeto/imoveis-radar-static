@@ -10,8 +10,8 @@ não foi modificado.
 
 ## O que este projeto faz
 
-- Gera JSON estático a partir das quatro fontes já usadas pelo site original:
-  **Caixa**, **Banco do Brasil**, **Santander** e **Itaú**.
+- Gera JSON estático a partir de cinco fontes: **Caixa**, **Banco do Brasil**,
+  **Santander**, **Itaú** e **Bradesco** (Vitrine Bradesco).
 - Preserva os campos e as fórmulas de desconto/lucro do projeto original.
 - Mantém filtros, busca, ordenação, paginação progressiva, mapa Leaflet,
   compartilhamento por URL e exportação CSV.
@@ -21,22 +21,32 @@ não foi modificado.
   é automática, sem botões manuais.
 - Atualiza os dados diariamente no GitHub Actions e publica no Cloudflare
   Pages via integração Git.
-- Faz proxy das imagens de BB/Santander/Itaú por uma Pages Function, sem
-  armazenar imagens no repositório.
+- Faz proxy das imagens de BB/Santander/Itaú/Bradesco por uma Pages Function,
+  sem armazenar imagens no repositório.
 - Mantém localmente (no navegador) ajustes de valor de venda, exclusões e
   premissas, com exportação para aplicar ao repositório.
 
 ## Arquitetura em uma tela
 
 ```text
-GitHub Actions (cron diário / manual)
+Raspberry Pi (IP residencial, 05:30 BRT)
+        │  scripts/coletar_local.sh
+        ├── Caixa (tela de download com Chromium + Xvfb)
+        ├── BB (Playwright, catálogo)
+        ├── Bradesco (API da Vitrine)
+        ├── tipos do Santander (páginas de detalhe)
+        └── commit só de data/raw/<fonte>/ e push
+                              │
+GitHub Actions (cron diário 06:00 BRT / manual)
         │
-        ├── baixa CSV da Caixa
-        ├── roda coletores Playwright (BB, Santander, Itaú)
+        ├── reaproveita o CSV do Pi commitado nas últimas 30 h
+        ├── roda coletores Playwright (Santander, Itaú)
+        ├── coleta as demais fontes só se o Pi não estiver fresco
         ├── normaliza, valida, deduplica, calcula desconto/lucro
         ├── geocodifica novos bairros (Nominatim/Photon, com cache)
         ├── compara com a versão anterior (novos/alterados/removidos)
-        └── grava JSON/CSV em public/data/ e faz commit
+        ├── grava JSON/CSV em public/data/ e faz commit
+        └── checa fontes e envia alerta por e-mail se algo falhou
                               │
                               ▼
 Cloudflare Pages (build: nenhum; output: public/)
@@ -77,11 +87,11 @@ na sua máquina.
 │   ├── verificar_redirect.py   # confere o 301 de www para o apex
 │   ├── checar_fontes.py        # falha quando uma fonte fica sem dados novos
 │   ├── enviar_alerta_email.py  # e-mail de alerta da atualização automática
-│   ├── coletar_local.sh        # coleta da Caixa no Raspberry Pi + push
+│   ├── coletar_local.sh        # coleta local no Pi (Caixa/BB/Bradesco/tipos) + push
 │   ├── gerar_og_image.py       # regera a imagem de compartilhamento (Pillow)
 │   └── imoveis_radar/          # núcleo (coleta, modelo, geo, publicação)
 ├── data/
-│   ├── raw/                    # CSVs das fontes (Caixa/BB/Santander/Itaú)
+│   ├── raw/                    # CSVs (Caixa/BB/Santander/Itaú/Bradesco)
 │   ├── config/                 # settings, exclusões, valores de venda
 │   ├── geo/geocode_cache.json
 │   ├── seeds/                  # centroides de estados/cidades
@@ -101,6 +111,7 @@ na sua máquina.
 
 - Python 3.11+ (recomendado 3.12)
 - Para os coletores: Playwright + Chromium (`playwright install chromium`)
+- No Raspberry Pi, `xvfb` (a Caixa barra Chromium headless)
 - Nenhum Node.js/build step é necessário.
 
 ## Rodar localmente
@@ -142,7 +153,7 @@ python scripts/atualizar_imoveis.py --dry-run
 # Usa os CSVs existentes em data/raw/ (sem acessar os portais)
 python scripts/atualizar_imoveis.py --skip-collect
 
-# Atualização completa (Caixa + coletores + geocodificação)
+# Atualização completa (cinco fontes + geocodificação)
 python scripts/atualizar_imoveis.py
 
 # Somente validar os JSONs publicados
@@ -153,6 +164,55 @@ O script é idempotente: se a origem não mudou, os arquivos de dados não são
 regravados. Se uma fonte falhar, a versão anterior dela é preservada e o
 processo registra o erro; nenhuma fonte é considerada removida por falha.
 
+## Como a coleta funciona
+
+A coleta é dividida em duas frentes para contornar bloqueios por IP:
+
+| Onde | Quando | O que faz |
+| --- | --- | --- |
+| **Raspberry Pi** (IP residencial) | diariamente às 05:30 BRT | `scripts/coletar_local.sh` baixa Caixa, BB, Bradesco e Inter (e lê os tipos do Santander) e commita **somente** `data/raw/<fonte>/` |
+| **GitHub Actions** | diariamente às 06:00 BRT ou manual | coleta Santander e Itaú; usa o CSV do Pi quando ele é recente; valida, geocodifica e publica `public/` |
+
+### Fontes e coletores
+
+| Fonte | Onde coleta | Como | Proteções |
+| --- | --- | --- | --- |
+| **Caixa** | Pi (fallback: Actions) | Chromium/Xvfb na tela de download; o Actions tenta o CSV direto primeiro | Radware bloqueia runners; só substitui se a `Data de geração` for mais nova |
+| **BB** | Pi (fallback: Actions) | Playwright no catálogo | espera `Encontramos N imóveis`; retenta com esperas crescentes (3/10/30/90/180 s); exige 95% dos anúncios do portal; reaproveita detalhes; deduplica anúncios do mesmo ID |
+| **Bradesco** | Pi | API pública `api.vitrinebradesco.com.br/v1/auctions` | o runner do GitHub recebe **403**; do IP residencial passa; exige 70% das linhas anteriores |
+| **Santander** | Actions | Playwright/API pública | coleta em ~15 s; os **tipos** vêm do Pi (`tipos_santander.json`) |
+| **Itaú** | Actions | Playwright na SPA protegida por Akamai | ~16 min; complementa com leilões de Biasi, Frazão e Mega; valida por fonte |
+| **Inter** | Pi (fallback: Actions) | Chromium na vitrine `inter.superbid.net` | Cloudflare exige "verificação de segurança"; página única (`pageSize=90`) para não cair no desafio |
+
+### Janela de 30 horas (CSV do Pi)
+
+Antes de coletar, o Actions procura o último commit de cada CSV cuja mensagem
+contenha `coleta local`. Se o arquivo foi commitado nas últimas **30 h**
+(`IMOVEIS_LOCAL_FRESH_HOURS`), a fonte é usada como está e o portal não é
+acessado. Isso impede que o runner sobrescreva o CSV residencial com uma coleta
+bloqueada ou parcial. Passadas as 30 h sem envio do Pi, o Actions volta a
+tentar a fonte normalmente.
+
+### Falhas, validação e alerta
+
+- Cada coletor Playwright roda até 2 vezes, com 120 s entre tentativas
+  (`--collector-attempts` / `--collector-retry-delay`).
+- Antes de publicar, o pipeline valida campos obrigatórios, tipos, IDs únicos,
+  URLs e limites de tamanho. Se uma fonte tiver erro de validação, **só ela**
+  volta para a versão anterior e fica com `status: falhou`; as demais seguem.
+- Uma coleta vazia ou muito menor que a anterior é recusada (50% das linhas por
+  padrão, além dos mínimos por fonte).
+- `stale_days`/`desatualizado` marcam CSV velho pela `Data de geração`; acima
+  de 3 dias o alerta dispara, mas os dados antigos continuam publicados.
+- Depois do commit, `scripts/checar_fontes.py --max-stale-days 3` falha o job
+  quando alguma fonte está `falhou` ou desatualizada. Se o CSV foi commitado
+  pelo Pi nas últimas 30 h, a falha do Actions é ignorada.
+- Com o job vermelho, `scripts/enviar_alerta_email.py` envia o e-mail com a
+  tabela de fontes, o erro e o link do run.
+
+Nada é apagado em caso de falha: a publicação é atômica e a versão anterior da
+fonte permanece no site até a próxima coleta bem-sucedida.
+
 ## Testes
 
 ```bash
@@ -160,7 +220,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Cobrem normalização, leitura dos quatro CSVs, pontuação, exclusões, geocache,
+Cobrem normalização, leitura dos cinco CSVs, pontuação, exclusões, geocache,
 diff/histórico, publicação atômica, idempotência, importação de configuração e
 o fluxo completo do CLI.
 
@@ -318,7 +378,12 @@ O workflow `.github/workflows/atualizar-imoveis.yml` roda:
 - diariamente às **09:00 UTC** (= 06:00 em America/Sao_Paulo);
 - manualmente via **Actions → Atualizar imóveis → Run workflow**;
 - testes, atualização, validação, commit somente se houver mudança e push;
-- deploy hook opcional.
+- deploy hook opcional;
+- `checar_fontes.py` ao final e e-mail de alerta em caso de falha.
+
+A coleta em si é híbrida (Pi + Actions) e está detalhada em
+[Como a coleta funciona](#como-a-coleta-funciona). O Pi roda antes, às 05:30
+BRT, para o Actions reaproveitar os CSVs recentes.
 
 Para outra frequência, edite o `cron`. O GitHub Actions sempre usa UTC.
 
@@ -369,4 +434,4 @@ Para outra frequência, edite o `cron`. O GitHub Actions sempre usa UTC.
 - **Imagens de terceiros** podem ser bloqueadas pela origem; nesse caso o site
   usa o placeholder local.
 - **Dados** pertencem às fontes originais; o projeto não é afiliado à Caixa,
-  BB, Santander ou Itaú.
+  BB, Santander, Itaú ou Bradesco.
