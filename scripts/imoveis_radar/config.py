@@ -16,6 +16,7 @@ SOURCE_NAMES = {
     "bb": "Banco do Brasil",
     "santander": "Santander",
     "itau": "Itaú",
+    "bradesco": "Bradesco",
 }
 
 SOURCE_ORDER = tuple(SOURCE_NAMES)
@@ -27,6 +28,7 @@ SOURCE_FILES = {
     "bb": "imoveis_bb_geral.csv",
     "santander": "santander_imoveis_geral.csv",
     "itau": "itau_imoveis_geral.csv",
+    "bradesco": "imoveis_bradesco_geral.csv",
 }
 
 #: Coletor Playwright de cada fonte (None = download HTTP simples).
@@ -35,6 +37,7 @@ SOURCE_COLLECTORS = {
     "bb": "extrair_bb.py",
     "santander": "extrair_santander.py",
     "itau": "extrair_itau.py",
+    "bradesco": "extrair_bradesco.py",
 }
 
 CAIXA_URL = os.environ.get(
@@ -50,6 +53,7 @@ DEFAULT_MIN_ROWS = {
     "bb": int(os.environ.get("IMOVEIS_MIN_ROWS_BB", "10")),
     "santander": int(os.environ.get("IMOVEIS_MIN_ROWS_SANTANDER", "10")),
     "itau": int(os.environ.get("IMOVEIS_MIN_ROWS_ITAU", "5")),
+    "bradesco": int(os.environ.get("IMOVEIS_MIN_ROWS_BRADESCO", "10")),
 }
 
 DEFAULT_CHUNK_SIZE = int(os.environ.get("IMOVEIS_MAX_ITEMS_POR_ARQUIVO", "6000"))

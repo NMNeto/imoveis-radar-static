@@ -17,6 +17,14 @@ TIPOS = (
 )
 _TIPO = rf"({TIPOS})"
 _NORMALIZA = {
+    "imóvel comercial": "comercial",
+    "imovel comercial": "comercial",
+    "imóvel rural": "rural",
+    "imovel rural": "rural",
+    "sala/escritório": "sala",
+    "sala/escritorio": "sala",
+    "sítio": "rural",
+    "sitio": "rural",
     "lote": "terreno",
     "gleba": "terreno",
     "kitnet": "apartamento",
@@ -60,11 +68,25 @@ def tipo_bb(descricao: str) -> str | None:
     return None
 
 
-def tipo_do_imovel(item: dict, titulo_pagina: str | None = None) -> str | None:
+#: Categorias que não dizem o tipo (entram em branco na coluna Tipo).
+_CATEGORIA_SEM_TIPO = {"", "outros", "outro", "outros tipos", "imovel", "imóvel", "n/d", "nao informado"}
+
+
+def tipo_de_coluna(valor: str | None) -> str | None:
+    """Tipo vindo da coluna ``Tipo`` do CSV (ex.: categoria da Vitrine Bradesco)."""
+    chave = (valor or "").strip().lower()
+    if chave in _CATEGORIA_SEM_TIPO:
+        return None
+    return _normaliza(chave)
+
+
+def tipo_do_imovel(item: dict, titulo_pagina: str | None = None, tipo_csv: str | None = None) -> str | None:
     """Tipo normalizado do imóvel, ou None quando a fonte não informa."""
     fonte = item.get("fonte")
     if titulo_pagina:
         return tipo_da_pagina(titulo_pagina)
+    if tipo_csv is not None:
+        return tipo_de_coluna(tipo_csv)
     descricao = item.get("descricao") or ""
     if fonte in ("caixa", "itau"):
         return _sem_genericos(_primeiro_tipo(descricao))
