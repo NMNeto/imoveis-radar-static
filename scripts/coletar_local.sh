@@ -22,7 +22,7 @@ set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
-FONTES="${FONTES:-caixa bb santander-tipos}"
+FONTES="${FONTES:-caixa bb bradesco santander-tipos}"
 DRY_RUN=0
 GIT_PUSH="${GIT_PUSH:-1}"
 
@@ -153,6 +153,35 @@ coletar_bb() {
     return 0
 }
 
+coletar_bradesco() {
+    local destino="$REPO_DIR/data/raw/bradesco/imoveis_bradesco_geral.csv"
+    local temporario novas atuais
+    temporario="$(mktemp -d)"
+    log "Bradesco: baixando pela API da Vitrine…"
+    # A API responde403 para o runner do GitHub; do Pi (IP residencial) passa.
+    if ! SOURCE_OUTPUT_DIR="$temporario" SOURCE_DATE_PREFIX="" \
+        "$PYTHON" scripts/imoveis_radar/collectors/extrair_bradesco.py; then
+        log "Bradesco: download falhou; arquivo atual preservado"
+        rm -rf "$temporario"
+        return 1
+    fi
+    novas=$(( $(wc -l < "$temporario/imoveis_bradesco_geral.csv") - 1 ))
+    atuais=0
+    [[ -f "$destino" ]] && atuais=$(( $(wc -l < "$destino") - 1 ))
+    if (( atuais > 0 && novas < atuais * 7 / 10 )); then
+        log "Bradesco: coleta suspeita ($novas contra $atuais); mantendo a anterior"
+        rm -rf "$temporario"
+        return 1
+    fi
+    mkdir -p "$(dirname "$destino")"
+    mv "$temporario/imoveis_bradesco_geral.csv" "$destino"
+    rm -rf "$temporario"
+    log "Bradesco: $novas imóveis"
+    COLETADOS+=("bradesco")
+    git status --porcelain -- "$destino" | grep -q . && ALTERADOS+=("$destino")
+    return 0
+}
+
 coletar_santander_tipos() {
     local csv="$REPO_DIR/data/raw/santander/santander_imoveis_geral.csv"
     local saida="$REPO_DIR/data/raw/santander/tipos_santander.json"
@@ -172,7 +201,7 @@ coletar_santander_tipos() {
 
 for fonte in $FONTES; do
     case "$fonte" in
-        caixa|bb|santander-tipos) ;;
+        caixa|bb|bradesco|santander-tipos) ;;
         *) log "fonte desconhecida: $fonte"; FALHAS=$((FALHAS + 1)); continue ;;
     esac
     if ! "coletar_${fonte//-/_}"; then

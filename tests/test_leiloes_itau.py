@@ -163,3 +163,29 @@ def test_frazao_aceita_o_segundo_rotulo_de_codigo():
     lote = li._lote_frazao(FRAZAO_OUTRO_ROTULO_HTML, "https://x/lote/1-casa")
     assert lote.codigo == "923189"
     assert lote.preco == "R$ 151.400,00"
+
+
+def test_mesclar_descarta_imovel_sem_uf(monkeypatch):
+    """Linha sem UF reprovaria a validação e derrubaria a fonte inteira."""
+    lotes = {
+        "999999": li.Lote(codigo="999999", preco="R$ 10.000,00", cidade="", uf="",
+                          tipo="Casa", descricao="Casa sem localizacao", url="https://x/lote/1"),
+    }
+    monkeypatch.setattr(li, "coletar_leiloes", lambda max_lotes=0: lotes)
+    monkeypatch.setenv("ITAU_LEILOES", "1")
+    saida = li.mesclar_leiloes([_row("1")])
+    assert len(saida) == 1                      # o inválido não entra
+    assert saida[0]["Nº do imóvel"] == "1"
+
+
+def test_mesclar_completa_uf_a_partir_do_texto_do_lote(monkeypatch):
+    lotes = {
+        "999999": li.Lote(codigo="999999", preco="R$ 10.000,00", cidade="", uf="",
+                          tipo="Casa", descricao="Casa no bairro Centro, GOIANIA/GO. Terreno de...", url="https://x/lote/2"),
+    }
+    monkeypatch.setattr(li, "coletar_leiloes", lambda max_lotes=0: lotes)
+    monkeypatch.setenv("ITAU_LEILOES", "1")
+    saida = li.mesclar_leiloes([_row("1")])
+    novo = next(r for r in saida if r["Nº do imóvel"] == "999999")
+    assert novo["UF"] == "GO"
+    assert novo["Cidade"] == "GOIANIA"
