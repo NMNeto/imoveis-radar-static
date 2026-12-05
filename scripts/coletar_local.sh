@@ -165,9 +165,11 @@ coletar_bradesco() {
         rm -rf "$temporario"
         return 1
     fi
-    novas=$(( $(wc -l < "$temporario/imoveis_bradesco_geral.csv") - 1 ))
+    novas=$("$PYTHON" -c "import csv,sys; print(sum(1 for _ in csv.DictReader(open(sys.argv[1],encoding='utf-8-sig',newline=''),delimiter=';')))" "$temporario/imoveis_bradesco_geral.csv")
     atuais=0
-    [[ -f "$destino" ]] && atuais=$(( $(wc -l < "$destino") - 1 ))
+    if [[ -f "$destino" ]]; then
+        atuais=$("$PYTHON" -c "import csv,sys; print(sum(1 for _ in csv.DictReader(open(sys.argv[1],encoding='utf-8-sig',newline=''),delimiter=';')))" "$destino")
+    fi
     if (( atuais > 0 && novas < atuais * 7 / 10 )); then
         log "Bradesco: coleta suspeita ($novas contra $atuais); mantendo a anterior"
         rm -rf "$temporario"
