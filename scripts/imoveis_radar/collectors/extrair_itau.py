@@ -12,9 +12,11 @@ import csv
 import logging
 import os
 import re
+import sys
 import tempfile
 import unicodedata
 from datetime import datetime
+from pathlib import Path
 from urllib.parse import urlparse
 
 
@@ -316,10 +318,15 @@ def coletar():
 
 
 def main():
+    # Import tardio (com sys.path porque o coletor roda como script solto).
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from imoveis_radar.collectors.leiloes_itau import mesclar_leiloes
+
     os.makedirs(REPORTS_DIR, exist_ok=True)
     rows = coletar()
     if not rows:
         raise RuntimeError("nenhum imóvel do Itaú foi coletado")
+    rows = mesclar_leiloes(rows)
     salvar_csv(rows)
 
 
