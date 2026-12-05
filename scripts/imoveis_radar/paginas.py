@@ -38,12 +38,14 @@ SOURCE_LABELS = {
     "bb": "Banco do Brasil",
     "santander": "Santander",
     "itau": "Itaú",
+    "bradesco": "Bradesco",
 }
 SOURCE_LABELS_PLURAL = {
     "caixa": "Caixa",
     "bb": "Banco do Brasil",
     "santander": "Santander",
     "itau": "Itaú",
+    "bradesco": "Bradesco",
 }
 UF_NAMES = {
     "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas",

@@ -185,7 +185,7 @@ def _source_items(
         titulo = None
         if source_id == "santander" and titulos_santander:
             titulo = titulos_santander.get(id_do_link(item.get("link", "")))
-        item["tipo"] = tipo_do_imovel(item, titulo)
+        item["tipo"] = tipo_do_imovel(item, titulo, row.get("Tipo"))
         items.append(item)
     return items
 

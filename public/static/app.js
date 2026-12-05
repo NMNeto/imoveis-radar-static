@@ -25,6 +25,8 @@ const TIPO_LABELS = {
   galpao: "Galpão",
   chacara: "Chácara",
   kitnet: "Kitnet",
+  comercial: "Comercial",
+  rural: "Rural",
 };
 
 function tipoLabel(value) {
