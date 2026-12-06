@@ -163,4 +163,4 @@ def test_fonte_sicredi_registrada_no_pipeline():
     assert SOURCE_FILES["sicredi"] == "imoveis_sicredi_geral.csv"
     assert SOURCE_COLLECTORS["sicredi"] == "extrair_sicredi.py"
     assert "sicredi" in DEFAULT_MIN_ROWS
-    assert SOURCE_ORDER[-1] == "sicredi"
+    assert SOURCE_ORDER.index("sicredi") < SOURCE_ORDER.index("unicred")

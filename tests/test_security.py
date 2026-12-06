@@ -58,6 +58,12 @@ def test_image_function_has_no_wildcard_cors():
     assert "__imoveis_cache" in text
 
 
+def test_unicred_image_host_is_allowed_in_proxies():
+    host = "armazupleilaovipprd.blob.core.windows.net"
+    for path in (ROOT / "functions" / "api" / "image.js", ROOT / "scripts" / "dev_server.py"):
+        assert host in path.read_text(encoding="utf-8"), path
+
+
 def test_has_404_page():
     assert (ROOT / "public" / "404.html").exists()
 

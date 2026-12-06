@@ -1,5 +1,6 @@
 /**
- * Pages Function: proxy de imagens de BB, Santander, Itaú, Bradesco, Inter e Sicredi.
+ * Pages Function: proxy de imagens de BB, Santander, Itaú, Bradesco, Inter,
+ * Sicredi e Unicred.
  *
  * Os portais bloqueiam hotlink direto (403) para alguns provedores.  Esta
  * função reproduz o comportamento do `/api/image` do projeto original:
@@ -16,7 +17,7 @@ const ALLOWED_HOSTS = new Set([
   "imagens.portalzuk.com.br",
   "cdn1.megaleiloes.com.br",
   "cdn-biasi.blueintra.com",
-  "armazupleilaovipprd.blob.core.windows.net",
+  "armazupleilaovipprd.blob.core.windows.net", // Leilão VIP / Unicred
   "www.itau.com.br",
   "images.vitrinebradesco.com.br",
   "ged.pestanaleiloes.com.br",

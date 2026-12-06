@@ -524,6 +524,7 @@ main {
 .tag.source-bb { color: #b8860b; }
 .tag.source-santander { color: #d71920; }
 .tag.source-itau { color: #ec7000; }
+.tag.source-unicred { color: #0b7a3b; }
 
 .status-badge {
   display: inline-flex;

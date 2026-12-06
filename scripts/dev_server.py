@@ -2,8 +2,8 @@
 """Servidor local de pré-visualização do site estático.
 
 Serve ``public/`` e implementa o mesmo ``/api/image`` da Pages Function para
-que as imagens de BB/Santander/Itaú/Bradesco/Inter/Sicredi apareçam durante os
-testes e screenshots.
+que as imagens de BB/Santander/Itaú/Bradesco/Inter/Sicredi/Unicred apareçam
+durante os testes e screenshots.
 Não faz parte do deploy.
 """
 from __future__ import annotations

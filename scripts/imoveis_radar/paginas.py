@@ -41,6 +41,7 @@ SOURCE_LABELS = {
     "bradesco": "Bradesco",
     "inter": "Inter",
     "sicredi": "Sicredi",
+    "unicred": "Unicred",
 }
 SOURCE_LABELS_PLURAL = {
     "caixa": "Caixa",
@@ -50,6 +51,7 @@ SOURCE_LABELS_PLURAL = {
     "bradesco": "Bradesco",
     "inter": "Inter",
     "sicredi": "Sicredi",
+    "unicred": "Unicred",
 }
 UF_NAMES = {
     "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas",
@@ -440,7 +442,7 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
             description=(
                 f"Navegue por {num(len(items))} imóveis de leilão e retomados em "
                 f"{len(by_uf)} estados e {num(len(by_city))} cidades. Caixa, Banco do Brasil, "
-                "Santander, Itaú, Bradesco, Inter e Sicredi, com desconto e financiamento."
+                "Santander, Itaú, Bradesco, Inter, Sicredi e Unicred, com desconto e financiamento."
             ),
             h1="Imóveis de Leilão Caixa e Bancos por Estado e Cidade",
             place="todo o Brasil",
@@ -708,7 +710,7 @@ def _intro_principais(spec: PageSpec, stats: dict) -> str:
     return (
         f"<p>Esta página concentra <strong>{num(stats['total'])} imóveis</strong> "
         f"retomados e de leilão disponíveis em {escopo}, consolidando editais da "
-        "Caixa Econômica Federal, Banco do Brasil, Santander, Itaú, Bradesco, Inter e Sicredi."
+        "Caixa Econômica Federal, Banco do Brasil, Santander, Itaú, Bradesco, Inter, Sicredi e Unicred."
         f"{faixa} o catálogo apresenta desconto médio de "
         f"<strong>{pct(stats['desconto_medio'])}</strong> sobre a avaliação de mercado "
         f"e <strong>{stats['financiavel_pct']:.0f}%</strong> dos imóveis elegíveis "
@@ -842,7 +844,7 @@ def render_page(spec: PageSpec, items: list[dict], *, site_url: str = SITE_URL) 
         + _links_html(spec.links_title, spec.links)
         + '<footer class="lp-foot">'
         '<p><a href="/">Imovanta</a> — imóveis de leilão e retomados da Caixa, '
-        "Banco do Brasil, Santander, Bradesco, Inter, Itaú e Sicredi.</p>"
+        "Banco do Brasil, Santander, Bradesco, Inter, Itaú, Sicredi e Unicred.</p>"
         '<p class="muted">Preços, disponibilidade e condições mudam a qualquer momento. '
         "Confirme na fonte original antes de decidir. O site não vende imóveis.</p>"
         "</footer>"
