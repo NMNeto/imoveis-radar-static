@@ -200,8 +200,18 @@ function sourceLabel(item) {
   return item.fonte_nome || item.fonte || "Caixa";
 }
 
+// Logos normalizados dos bancos (scripts/gerar_logos.py). Se a fonte não estiver
+// aqui, o card volta para a tag de texto.
+const LOGO_FONTES = new Set([
+  "caixa", "bb", "santander", "itau", "bradesco", "inter", "sicredi", "unicred",
+]);
+
 function sourceBadge(item) {
-  return `<span class="tag source source-${escapeHtml(item.fonte || "caixa")}">${escapeHtml(sourceLabel(item))}</span>`;
+  const fonte = item.fonte || "caixa";
+  if (LOGO_FONTES.has(fonte)) {
+    return `<img class="tag-logo" src="/static/logos/${escapeHtml(fonte)}.png" alt="${escapeHtml(sourceLabel(item))}" width="64" height="20" loading="lazy" decoding="async">`;
+  }
+  return `<span class="tag source source-${escapeHtml(fonte)}">${escapeHtml(sourceLabel(item))}</span>`;
 }
 
 function escapeHtml(value) {

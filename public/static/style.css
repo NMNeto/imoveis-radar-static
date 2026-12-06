@@ -526,6 +526,19 @@ main {
 .tag.source-itau { color: #ec7000; }
 .tag.source-unicred { color: #0b7a3b; }
 
+/* Logo do banco no card: chip de tamanho fixo (64x20 CSS =128x40 px @2x),
+   com fundo branco já embutido na imagem, para todos ocuparem o mesmo espaço. */
+.tag-logo {
+  display: inline-block;
+  width: 64px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: middle;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(17, 24, 28, .08);
+}
+html[data-theme="dark"] .tag-logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+
 .status-badge {
   display: inline-flex;
   align-items: center;

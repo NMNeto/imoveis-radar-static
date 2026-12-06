@@ -200,6 +200,22 @@ def source_label(item: dict) -> str:
     return str(item.get("fonte_nome") or SOURCE_LABELS.get(item.get("fonte"), "Caixa"))
 
 
+#: Chips normalizados dos logos (ver ``scripts/gerar_logos.py``), 64x20 CSS.
+LOGOS_DIR = Path(__file__).resolve().parents[2] / "public" / "static" / "logos"
+
+
+def logo_tag(item: dict) -> str:
+    """Badge da fonte no card: logo normalizado; volta ao texto se não houver arquivo."""
+    fonte = str(item.get("fonte") or "caixa")
+    if not (LOGOS_DIR / f"{fonte}.png").exists():
+        return f'<span class="tag source source-{esc(fonte)}">{esc(source_label(item))}</span>'
+    return (
+        f'<img class="tag-logo" src="/static/logos/{esc(fonte)}.png" '
+        f'alt="{esc(source_label(item))}" width="64" height="20" '
+        f'loading="lazy" decoding="async">'
+    )
+
+
 def priority_index(items: list[dict], limit: int) -> int:
     """Índice do card que deve carregar a imagem primeiro.
 
@@ -293,7 +309,7 @@ def card_html(item: dict, *, interactive: bool = False, eager: bool = False) -> 
         f"{profit}"
         f'<div class="addr">{addr}</div>'
         '<div class="tags">'
-        f'<span class="tag source source-{esc(item.get("fonte") or "caixa")}">{esc(source_label(item))}</span>'
+        f"{logo_tag(item)}"
         f'<span class="tag">{esc(item.get("modalidade") or "—")}</span>'
         f"{financing}{needs_value}{adjusted}"
         f'<span class="tag">ID {esc(item.get("id_fonte") or item.get("id"))}</span>'
