@@ -939,48 +939,6 @@ def inject_home_cards(public: Path, items: list[dict], *, count: int = CARDS_HOM
     return atomic_write_bytes(path, updated.encode("utf-8"), public)
 
 
-HOME_LINKS_TOP_CITIES = 30
-
-
-def inject_home_links(public: Path, specs: list[PageSpec]) -> bool:
-    """Bloco de links rastreáveis na home: estados e as cidades com mais imóveis."""
-    path = public / "index.html"
-    if not path.exists():
-        return False
-    text = path.read_text(encoding="utf-8")
-    start, end = "<!-- links:inicio -->", "<!-- links:fim -->"
-    if start not in text or end not in text:
-        logger.warning("Marcadores de links ausentes em index.html")
-        return False
-    estados = [spec for spec in specs if spec.kind == "uf"]
-    cidades = sorted(
-        (spec for spec in specs if spec.kind == "cidade"),
-        key=lambda spec: -spec.total,
-    )[:HOME_LINKS_TOP_CITIES]
-    bloco = (
-        '<nav class="lp-links home-links" aria-label="Imóveis por estado e cidade">'
-        '<h2 class="lp-links-title">Imóveis de leilão por estado</h2>'
-        '<div class="lp-chips">'
-        + "".join(
-            f'<a class="chip" href="{esc(spec.path)}">{esc(spec.place)}</a>'
-            for spec in estados
-        )
-        + "</div>"
-        '<h2 class="lp-links-title">Cidades com mais imóveis</h2>'
-        '<div class="lp-chips">'
-        + "".join(
-            f'<a class="chip" href="{esc(spec.path)}">{esc(spec.place)} ({num(spec.total)})</a>'
-            for spec in cidades
-        )
-        + "</div>"
-        "</nav>"
-    )
-    before, rest = text.split(start, 1)
-    _, after = rest.split(end, 1)
-    updated = f"{before}{start}{bloco}{end}{after}"
-    return atomic_write_bytes(path, updated.encode("utf-8"), public)
-
-
 def generate(
     public: Path,
     items: list[dict],
@@ -1003,14 +961,12 @@ def generate(
             written += 1
     removed = _cleanup(public, keep)
     home_changed = inject_home_cards(public, items)
-    home_links_changed = inject_home_links(public, specs)
     summary = {
         "paginas": len(specs),
         "gravadas": written,
         "alteradas": changed,
         "removidas": removed,
         "home_cards_alterados": home_changed,
-        "home_links_alterados": home_links_changed,
         "segundos": round((datetime.now() - started).total_seconds(), 1),
         "tipos": {
             kind: sum(1 for spec in specs if spec.kind == kind)

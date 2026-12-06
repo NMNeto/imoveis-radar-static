@@ -242,7 +242,7 @@ def test_cidade_linka_os_bairros(tmp_path):
     assert "Bairros em Rio De Janeiro" in html or "Bairros em Rio de Janeiro" in html
 
 
-def test_home_recebe_links_de_estados_e_cidades(tmp_path):
+def test_home_nao_recebe_links_de_estados_e_cidades(tmp_path):
     public = tmp_path / "public"
     public.mkdir()
     (public / "index.html").write_text(
@@ -251,6 +251,5 @@ def test_home_recebe_links_de_estados_e_cidades(tmp_path):
     )
     paginas.generate(public, _items())
     html = _html(public / "index.html")
-    assert 'href="/imoveis/rj/"' in html
-    assert 'href="/imoveis/rj/rio-de-janeiro/"' in html
-    assert "Imóveis de leilão por estado" in html
+    assert "Imóveis de leilão por estado" not in html
+    assert "Cidades com mais imóveis" not in html
