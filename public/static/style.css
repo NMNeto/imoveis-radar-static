@@ -1102,6 +1102,9 @@ textarea:focus { outline-color: rgba(13, 91, 215, .35); }
 .lp-crumbs a:hover { text-decoration: underline; }
 .lp-title { font-size: 28px; margin: 0 0 10px; letter-spacing: -.02em; }
 .lp-intro p { margin: 0 0 10px; font-size: 14px; color: #39434c; max-width: 920px; }
+.lp-intro h2 { font-size: 16px; margin: 18px 0 8px; letter-spacing: -.01em; }
+.lp-intro ul { margin: 0 0 12px; padding-left: 20px; max-width: 920px; }
+.lp-intro li { font-size: 14px; color: #39434c; margin-bottom: 5px; }
 .lp-stats {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px; margin: 18px 0 22px;
@@ -1211,6 +1214,7 @@ html[data-theme="dark"] .confirm-form p,
 html[data-theme="dark"] .adjust-form p,
 html[data-theme="dark"] .popup .line,
 html[data-theme="dark"] .lp-intro p { color: #c2ccd6; }
+html[data-theme="dark"] .lp-intro li { color: #c2ccd6; }
 html[data-theme="dark"] .custom-value-line { color: #a8c4ff; }
 html[data-theme="dark"] .tag { background: #1e2732; color: #cfd8e2; }
 html[data-theme="dark"] .status-badge.fin { background: #123028; color: #6fe3bd; }

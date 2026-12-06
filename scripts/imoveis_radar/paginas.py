@@ -40,6 +40,7 @@ SOURCE_LABELS = {
     "itau": "Itaú",
     "bradesco": "Bradesco",
     "inter": "Inter",
+    "sicredi": "Sicredi",
 }
 SOURCE_LABELS_PLURAL = {
     "caixa": "Caixa",
@@ -48,6 +49,7 @@ SOURCE_LABELS_PLURAL = {
     "itau": "Itaú",
     "bradesco": "Bradesco",
     "inter": "Inter",
+    "sicredi": "Sicredi",
 }
 UF_NAMES = {
     "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas",
@@ -302,6 +304,20 @@ def card_html(item: dict, *, interactive: bool = False, eager: bool = False) -> 
 # ---------------------------------------------------------------------------
 # Estatísticas e páginas
 # ---------------------------------------------------------------------------
+def _scope_items(items: list[dict], params: dict | None = None) -> list[dict]:
+    """Itens do escopo **sem** o corte padrão de lucro/desconto.
+
+    A visão padrão do app esconde itens sem lucro estimado (17.934 de26.864).
+    As páginas de SEO mostram o **total** do catálogo: os filtros de lugar,
+    fonte e busca continuam valendo; só lucro/desconto são desligados. As
+    exclusões manuais seguem sendo aplicadas.
+    """
+    base = dict(params or {})
+    base["desconto_min"] = float("-inf")
+    base["lucro_min"] = float("-inf")
+    return filter_items(items, base, True)
+
+
 def _stats(items: list[dict]) -> dict:
     discounts = [float(i["desconto"]) for i in items if i.get("desconto") is not None]
     prices = [float(i["preco"]) for i in items if float(i.get("preco") or 0) > 0]
@@ -350,8 +366,8 @@ class PageSpec:
 
 
 def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> list[PageSpec]:
-    # Mesma seleção do app na visão padrão: sem excluídos e sem lucro negativo.
-    items = filter_items(items, {}, True)
+    # Total do catálogo (sem o corte padrão de lucro do app); exclusões valem.
+    items = _scope_items(items, {})
     specs: list[PageSpec] = []
     by_uf: dict[str, list[dict]] = {}
     by_city: dict[tuple[str, str], list[dict]] = {}
@@ -420,13 +436,13 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
         PageSpec(
             kind="hub",
             path="/imoveis/",
-            title="Imóveis de leilão por estado e cidade | Imovanta",
+            title="Imóveis de Leilão Caixa e Bancos por Estado e Cidade | Imovanta",
             description=(
                 f"Navegue por {num(len(items))} imóveis de leilão e retomados em "
                 f"{len(by_uf)} estados e {num(len(by_city))} cidades. Caixa, Banco do Brasil, "
-                "Santander e Itaú, com desconto e financiamento."
+                "Santander, Itaú, Bradesco, Inter e Sicredi, com desconto e financiamento."
             ),
-            h1="Imóveis de leilão por estado e cidade",
+            h1="Imóveis de Leilão Caixa e Bancos por Estado e Cidade",
             place="todo o Brasil",
             params={},
             crumbs=[("Início", "/"), ("Imóveis", "/imoveis/")],
@@ -607,7 +623,7 @@ def build_specs(items: list[dict], *, min_city_items: int = MIN_CITY_ITEMS) -> l
 
 
 def _page_items(items: list[dict], spec: PageSpec) -> list[dict]:
-    filtered = filter_items(items, spec.params or {}, True)
+    filtered = _scope_items(items, spec.params)
     return sort_items(filtered, "desconto_desc")
 
 
@@ -680,7 +696,42 @@ def _links_html(title: str, links: list[tuple[str, str]]) -> str:
     )
 
 
+def _intro_principais(spec: PageSpec, stats: dict) -> str:
+    """Texto do hub e das páginas de estado, com números recalculados a cada geração."""
+    escopo = "todo o território nacional" if spec.kind == "hub" else esc(spec.place)
+    faixa = ""
+    if stats["preco_min"] and stats["preco_max"]:
+        faixa = (
+            f" Com oportunidades que variam de {brl(stats['preco_min'])} a "
+            f"{brl(stats['preco_max'])},"
+        )
+    return (
+        f"<p>Esta página concentra <strong>{num(stats['total'])} imóveis</strong> "
+        f"retomados e de leilão disponíveis em {escopo}, consolidando editais da "
+        "Caixa Econômica Federal, Banco do Brasil, Santander, Itaú, Bradesco, Inter e Sicredi."
+        f"{faixa} o catálogo apresenta desconto médio de "
+        f"<strong>{pct(stats['desconto_medio'])}</strong> sobre a avaliação de mercado "
+        f"e <strong>{stats['financiavel_pct']:.0f}%</strong> dos imóveis elegíveis "
+        "para financiamento bancário.</p>"
+        '<h2>Como calculamos o desconto e o potencial de lucro</h2>'
+        "<p>Os indicadores exibidos funcionam como filtro rápido para investidores "
+        "e compradores. Para estimar a margem líquida, aplicamos automaticamente:</p>"
+        "<ul>"
+        "<li>6% de comissão de corretagem na revenda;</li>"
+        "<li>5% de taxa do leiloeiro (aplicada apenas quando a modalidade não é "
+        "venda online);</li>"
+        "<li>30% de provisão estimada para cobrir dívidas de condomínio, IPTU e "
+        "custos de transferência (ITBI).</li>"
+        "</ul>"
+        "<p>Antes de dar um lance ou proposta, confirme todas as condições "
+        "jurídicas, o estado de ocupação do imóvel e os débitos vinculados "
+        "diretamente no edital e no site oficial da instituição financeira.</p>"
+    )
+
+
 def _intro(spec: PageSpec, stats: dict) -> str:
+    if spec.kind in ("hub", "uf"):
+        return _intro_principais(spec, stats)
     total = stats["total"]
     fontes = ", ".join(label for label, _ in stats["fontes"][:4])
     bairros = stats["bairros"]
@@ -791,7 +842,7 @@ def render_page(spec: PageSpec, items: list[dict], *, site_url: str = SITE_URL) 
         + _links_html(spec.links_title, spec.links)
         + '<footer class="lp-foot">'
         '<p><a href="/">Imovanta</a> — imóveis de leilão e retomados da Caixa, '
-        "Banco do Brasil, Santander e Itaú.</p>"
+        "Banco do Brasil, Santander, Bradesco, Inter, Itaú e Sicredi.</p>"
         '<p class="muted">Preços, disponibilidade e condições mudam a qualquer momento. '
         "Confirme na fonte original antes de decidir. O site não vende imóveis.</p>"
         "</footer>"

@@ -10,8 +10,9 @@ não foi modificado.
 
 ## O que este projeto faz
 
-- Gera JSON estático a partir de cinco fontes: **Caixa**, **Banco do Brasil**,
-  **Santander**, **Itaú** e **Bradesco** (Vitrine Bradesco).
+- Gera JSON estático a partir de sete fontes: **Caixa**, **Banco do Brasil**,
+  **Santander**, **Itaú**, **Bradesco** (Vitrine Bradesco), **Inter** e
+  **Sicredi** (portal Pestana Leilões).
 - Preserva os campos e as fórmulas de desconto/lucro do projeto original.
 - Mantém filtros, busca, ordenação, paginação progressiva, mapa Leaflet,
   compartilhamento por URL e exportação CSV.
@@ -21,8 +22,8 @@ não foi modificado.
   é automática, sem botões manuais.
 - Atualiza os dados diariamente no GitHub Actions e publica no Cloudflare
   Pages via integração Git.
-- Faz proxy das imagens de BB/Santander/Itaú/Bradesco por uma Pages Function,
-  sem armazenar imagens no repositório.
+- Faz proxy das imagens de BB/Santander/Itaú/Bradesco/Sicredi por uma Pages
+  Function, sem armazenar imagens no repositório.
 - Mantém localmente (no navegador) ajustes de valor de venda, exclusões e
   premissas, com exportação para aplicar ao repositório.
 
@@ -34,6 +35,8 @@ Raspberry Pi (IP residencial, 05:30 BRT)
         ├── Caixa (tela de download com Chromium + Xvfb)
         ├── BB (Playwright, catálogo)
         ├── Bradesco (API da Vitrine)
+        ├── Inter (Chromium na vitrine)
+        ├── Sicredi (Chromium no portal Pestana/Radware)
         ├── tipos do Santander (páginas de detalhe)
         └── commit só de data/raw/<fonte>/ e push
                               │
@@ -87,11 +90,11 @@ na sua máquina.
 │   ├── verificar_redirect.py   # confere o 301 de www para o apex
 │   ├── checar_fontes.py        # falha quando uma fonte fica sem dados novos
 │   ├── enviar_alerta_email.py  # e-mail de alerta da atualização automática
-│   ├── coletar_local.sh        # coleta local no Pi (Caixa/BB/Bradesco/tipos) + push
+│   ├── coletar_local.sh        # coleta local no Pi (Caixa/BB/Bradesco/Inter/Sicredi/tipos) + push
 │   ├── gerar_og_image.py       # regera a imagem de compartilhamento (Pillow)
 │   └── imoveis_radar/          # núcleo (coleta, modelo, geo, publicação)
 ├── data/
-│   ├── raw/                    # CSVs (Caixa/BB/Santander/Itaú/Bradesco)
+│   ├── raw/                    # CSVs (Caixa/BB/Santander/Itaú/Bradesco/Inter/Sicredi)
 │   ├── config/                 # settings, exclusões, valores de venda
 │   ├── geo/geocode_cache.json
 │   ├── seeds/                  # centroides de estados/cidades
@@ -142,7 +145,8 @@ O tema claro/escuro é resolvido por `public/static/theme.js` (localStorage +
 Qualquer elemento com `data-theme-toggle` funciona como botão de alternância.
 
 O `dev_server.py` serve `public/` e implementa o mesmo `/api/image` da Pages
-Function, para que as imagens de BB/Santander/Itaú apareçam no preview.
+Function, para que as imagens de BB/Santander/Itaú/Bradesco/Sicredi apareçam no
+preview.
 
 ## Atualizar os dados
 
@@ -153,7 +157,7 @@ python scripts/atualizar_imoveis.py --dry-run
 # Usa os CSVs existentes em data/raw/ (sem acessar os portais)
 python scripts/atualizar_imoveis.py --skip-collect
 
-# Atualização completa (cinco fontes + geocodificação)
+# Atualização completa (sete fontes + geocodificação)
 python scripts/atualizar_imoveis.py
 
 # Somente validar os JSONs publicados
@@ -170,7 +174,7 @@ A coleta é dividida em duas frentes para contornar bloqueios por IP:
 
 | Onde | Quando | O que faz |
 | --- | --- | --- |
-| **Raspberry Pi** (IP residencial) | diariamente às 05:30 BRT | `scripts/coletar_local.sh` baixa Caixa, BB, Bradesco e Inter (e lê os tipos do Santander) e commita **somente** `data/raw/<fonte>/` |
+| **Raspberry Pi** (IP residencial) | diariamente às 05:30 BRT | `scripts/coletar_local.sh` baixa Caixa, BB, Bradesco, Inter e Sicredi (e lê os tipos do Santander) e commita **somente** `data/raw/<fonte>/` |
 | **GitHub Actions** | diariamente às 06:00 BRT ou manual | coleta Santander e Itaú; usa o CSV do Pi quando ele é recente; valida, geocodifica e publica `public/` |
 
 ### Fontes e coletores
@@ -183,6 +187,7 @@ A coleta é dividida em duas frentes para contornar bloqueios por IP:
 | **Santander** | Actions | Playwright/API pública | coleta em ~15 s; os **tipos** vêm do Pi (`tipos_santander.json`) |
 | **Itaú** | Actions | Playwright na SPA protegida por Akamai | ~16 min; complementa com leilões de Biasi, Frazão e Mega; valida por fonte |
 | **Inter** | Pi (fallback: Actions) | Chromium na vitrine `inter.superbid.net` | Cloudflare exige "verificação de segurança"; página única (`pageSize=90`) para não cair no desafio |
+| **Sicredi** | Pi (fallback: Actions) | Chromium no portal Pestana (`pestanaleiloes.com.br`) | Radware bloqueia `requests`/runners; lê as Empresas Vendedoras pela API interna e coleta só os grupos Sicredi; exige 70% das linhas anteriores |
 
 ### Janela de 30 horas (CSV do Pi)
 
@@ -434,4 +439,4 @@ Para outra frequência, edite o `cron`. O GitHub Actions sempre usa UTC.
 - **Imagens de terceiros** podem ser bloqueadas pela origem; nesse caso o site
   usa o placeholder local.
 - **Dados** pertencem às fontes originais; o projeto não é afiliado à Caixa,
-  BB, Santander, Itaú ou Bradesco.
+  BB, Santander, Itaú, Bradesco, Inter ou Sicredi.

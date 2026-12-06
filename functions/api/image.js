@@ -1,5 +1,5 @@
 /**
- * Pages Function: proxy de imagens de BB, Santander, Itaú e Bradesco.
+ * Pages Function: proxy de imagens de BB, Santander, Itaú, Bradesco, Inter e Sicredi.
  *
  * Os portais bloqueiam hotlink direto (403) para alguns provedores.  Esta
  * função reproduz o comportamento do `/api/image` do projeto original:
@@ -19,6 +19,8 @@ const ALLOWED_HOSTS = new Set([
   "armazupleilaovipprd.blob.core.windows.net",
   "www.itau.com.br",
   "images.vitrinebradesco.com.br",
+  "ged.pestanaleiloes.com.br",
+  "ms.sbwebservices.net",
 ]);
 
 const MAX_BYTES = 20 * 1024 * 1024;

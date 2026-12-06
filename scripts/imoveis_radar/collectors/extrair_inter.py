@@ -102,7 +102,7 @@ def preco_de_texto(texto: str) -> str:
     return valor if "," in valor else valor + ",00"
 
 
-def parse_card(texto: str, href: str) -> dict | None:
+def parse_card(texto: str, href: str, imagem: str = "") -> dict | None:
     """Card da vitrine → linha de CSV no formato das demais fontes."""
     texto = limpar(texto)
     codigo = re.search(r"C[óo]d\.?\s*do\s*Produto\s*(\d+)", texto, re.I)
@@ -139,7 +139,7 @@ def parse_card(texto: str, href: str) -> dict | None:
         # site; viram modalidade para o filtro separar as duas.
         "Modalidade de venda": situacao or "Leilão",
         "Link de acesso": url_completa(href),
-        "Imagem": "",
+        "Imagem": limpar(imagem),
         "Tipo": tipo,
     }
 
@@ -185,7 +185,20 @@ def coletar(max_paginas: int = 0) -> list[dict]:
                 novos = 0
                 for indice in range(total):
                     card = cards.nth(indice)
-                    linha = parse_card(card.inner_text(), card.get_attribute("href") or "")
+                    # As fotos do imóvel são as primeiras ``img`` do card, no CDN
+                    # ``ms.sbwebservices.net``; os ícones ficam em
+                    # ``inter.superbid.net/static``.  Remover a querystring traz
+                    # a foto em resolução maior.
+                    imagem = ""
+                    try:
+                        fotos = card.locator('img[src*="sbwebservices.net/photos"]')
+                        if fotos.count():
+                            imagem = (fotos.first.get_attribute("src") or "").split("?")[0]
+                    except Exception:
+                        imagem = ""
+                    linha = parse_card(
+                        card.inner_text(), card.get_attribute("href") or "", imagem
+                    )
                     if not linha:
                         continue
                     chave = linha["Nº do imóvel"]

@@ -35,6 +35,13 @@ def test_parse_card_extra_campos():
     assert "Cód. do Produto 67" in linha["Descrição"]
 
 
+def test_parse_card_guarda_a_foto_do_cdn():
+    foto = "https://ms.sbwebservices.net/photos/686dd724-ae13-4f7b-8c91-37e4eab4186c.jpg"
+    linha = parse_card(CARD, HREF, foto)
+    assert linha["Imagem"] == foto
+    assert parse_card(CARD, HREF)["Imagem"] == ""
+
+
 def test_parse_card_sem_local_cai_no_cidade_uf():
     texto = "Reservado Cód. do Produto 9 Terreno Com 100m² - Camaçari - BA R$ 99.000,00"
     linha = parse_card(texto, "/oferta/terreno-x")
