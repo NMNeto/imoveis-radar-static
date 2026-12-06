@@ -23,10 +23,15 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 
+import requests
+from bs4 import BeautifulSoup
+
 BASE = "https://inter.superbid.net"
-TAMANHO_PAGINA = 90  # os79 imóveis cabem em uma página só
+OFFER_API = "https://offer-query.superbid.net/offers/"
+TAMANHO_PAGINA = 90  # os 79 imóveis cabem em uma página só
 LISTA = BASE + "/stores?searchType=opened&pageNumber={}&pageSize=90&orderBy=endDate:asc"
 DATE_PREFIX = os.environ.get("SOURCE_DATE_PREFIX", "")
 DEFAULT_OUT = os.path.join(
@@ -151,6 +156,171 @@ def url_completa(href: str) -> str:
     return href if href.startswith("http") else BASE + href
 
 
+def oferta_id(url: str) -> str:
+    """``.../oferta/...-4500652`` → ``4500652``."""
+    achado = re.search(r"-(\d+)(?:[/?#].*)?$", limpar(url))
+    return achado.group(1) if achado else ""
+
+
+def _texto_endereco_oferta(oferta: dict) -> str:
+    """Endereço completo da oferta: template do anúncio ou descrição."""
+    produto = oferta.get("product") or {}
+    template = produto.get("template") or {}
+    for grupo in template.get("groups") or []:
+        for prop in grupo.get("properties") or []:
+            titulo = limpar(prop.get("title")).lower()
+            if titulo in (
+                "endereço",
+                "endereco",
+                "endereço completo",
+                "endereco completo",
+            ):
+                valor = limpar(prop.get("value"))
+                if valor:
+                    return valor
+
+    descricoes = [produto.get("detailedDescription")]
+    descricoes.append((oferta.get("offerDescription") or {}).get("offerDescription"))
+    for bruto in descricoes:
+        if not bruto:
+            continue
+        texto = BeautifulSoup(str(bruto), "html.parser").get_text(" ", strip=True)
+        achado = re.search(
+            r"Endere[çc]o(?:\s+Completo)?\s*[-:]?\s*(.*?)"
+            r"(?=\s+Caracter[íi]sticas do Im[óo]vel|\s+Informa[çc][õo]es|\s*$)",
+            texto,
+            re.I,
+        )
+        if achado:
+            return limpar(achado.group(1))
+    return ""
+
+
+def endereco_da_oferta(oferta: dict) -> dict:
+    """Separa o endereço completo em rua, bairro, cidade, UF e CEP."""
+    texto = _texto_endereco_oferta(oferta)
+    if not texto:
+        return {}
+    texto = re.sub(r"\s+", " ", texto).strip(" .,;-")
+
+    cep = ""
+    achado = re.search(r"CEP[:\s]*([\d.-]+)", texto, re.I)
+    if achado:
+        digitos = re.sub(r"\D", "", achado.group(1))
+        if len(digitos) >= 8:
+            cep = f"{digitos[:5]}-{digitos[5:8]}"
+        texto = texto[: achado.start()].strip(" .,;-")
+
+    achado = re.match(
+        r"^(.*)\s+-\s+([^,]+),\s*([^/]+)/([A-Za-z]{2})\s*$", texto
+    )
+    if achado:
+        rua, bairro, cidade, uf = [limpar(parte) for parte in achado.groups()]
+        rua = rua.strip(" ,.;-")
+        bairro = bairro.strip(" ,.;-")
+        cidade = cidade.strip(" ,.;-")
+        uf = uf.upper()
+    else:
+        rua, bairro, cidade, uf = texto.strip(" ,.;-"), "", "", ""
+
+    if not cidade or not uf:
+        local = (oferta.get("product") or {}).get("location") or {}
+        achado = re.match(
+            r"^(.*?)\s*-\s*([A-Z]{2})$", limpar(local.get("city")), re.I
+        )
+        if achado:
+            cidade = cidade or limpar(achado.group(1))
+            uf = uf or achado.group(2).upper()
+
+    if not rua:
+        return {}
+    return {
+        "Endereço": rua,
+        "Bairro": bairro,
+        "Cidade": cidade,
+        "UF": uf,
+        "CEP": cep,
+    }
+
+
+def _buscar_ofertas(ids: list[str]) -> dict[str, dict]:
+    """Consulta a API pública da Superbid em lotes (ela aceita ``id:[...]``)."""
+    if not ids:
+        return {}
+    resultados: dict[str, dict] = {}
+    cabecalhos = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+    }
+    for inicio in range(0, len(ids), 50):
+        lote = ids[inicio : inicio + 50]
+        parametros = {
+            "portalId": "[2,15]",
+            "locale": "pt_BR",
+            "timeZoneId": "America/Sao_Paulo",
+            "filter": "id:[" + ",".join(lote) + "]",
+            "pageNumber": 1,
+            "pageSize": len(lote),
+            "requestOrigin": "store",
+        }
+        for tentativa in range(1, 4):
+            try:
+                resposta = requests.get(
+                    OFFER_API, params=parametros, headers=cabecalhos, timeout=60
+                )
+                if resposta.status_code in (429, 500, 502, 503, 504):
+                    raise RuntimeError(f"HTTP {resposta.status_code}")
+                resposta.raise_for_status()
+                for oferta in resposta.json().get("offers") or []:
+                    resultados[str(oferta.get("id"))] = oferta
+                break
+            except Exception as exc:  # noqa: BLE001
+                logging.warning(
+                    "Inter: falha na API de endereços (tentativa %s/3): %s",
+                    tentativa,
+                    exc,
+                )
+                if tentativa < 3:
+                    time.sleep(2 * tentativa)
+    return resultados
+
+
+def enriquecer_com_api(linhas: list[dict]) -> list[dict]:
+    """Preenche ``Endereço``/bairro/cidade/UF a partir da API de ofertas."""
+    por_id = {}
+    for linha in linhas:
+        identificador = oferta_id(linha.get("Link de acesso", ""))
+        if identificador:
+            por_id[identificador] = linha
+    if not por_id:
+        return linhas
+
+    ofertas = _buscar_ofertas(list(por_id))
+    preenchidos = 0
+    for identificador, linha in por_id.items():
+        oferta = ofertas.get(identificador)
+        if not oferta:
+            continue
+        endereco = endereco_da_oferta(oferta)
+        if not endereco:
+            continue
+        if endereco.get("Endereço"):
+            linha["Endereço"] = endereco["Endereço"]
+            preenchidos += 1
+        if endereco.get("Bairro"):
+            linha["Bairro"] = endereco["Bairro"]
+        if endereco.get("Cidade"):
+            linha["Cidade"] = endereco["Cidade"]
+        if endereco.get("UF"):
+            linha["UF"] = endereco["UF"]
+    logging.info(
+        "Inter: endereço preenchido em %s/%s imóveis (API Superbid)",
+        preenchidos,
+        len(linhas),
+    )
+    return linhas
+
+
 def coletar(max_paginas: int = 0) -> list[dict]:
     """Percorre as páginas da vitrine e devolve as linhas (sem duplicatas)."""
     from playwright.sync_api import sync_playwright
@@ -214,7 +384,7 @@ def coletar(max_paginas: int = 0) -> list[dict]:
         finally:
             contexto.close()
             navegador.close()
-    return list(linhas.values())
+    return enriquecer_com_api(list(linhas.values()))
 
 
 def _esperar_verificacao(pagina) -> None:

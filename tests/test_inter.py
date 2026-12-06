@@ -6,7 +6,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from imoveis_radar.collectors import extrair_inter  # noqa: E402
 from imoveis_radar.collectors.extrair_inter import (  # noqa: E402
+    endereco_da_oferta,
+    enriquecer_com_api,
+    oferta_id,
     parse_card,
     preco_de_texto,
     tipo_de_texto,
@@ -78,3 +82,84 @@ def test_url_completa_aceita_relativa_e_absoluta():
     assert url_completa("/oferta/x").startswith("https://inter.superbid.net/oferta/x")
     assert url_completa("https://outro.site/x") == "https://outro.site/x"
     assert url_completa("") == ""
+
+
+def _oferta_com_endereco(endereco: str) -> dict:
+    return {
+        "id": 4500652,
+        "product": {
+            "template": {
+                "groups": [
+                    {"properties": [{"title": "Endereço", "value": endereco}]}
+                ]
+            },
+            "location": {"city": "Rio de Janeiro - RJ"},
+        },
+    }
+
+
+def test_oferta_id_extrai_o_numero_do_link():
+    assert oferta_id("https://inter.superbid.net/oferta/apartamento-x-4500652") == "4500652"
+    assert oferta_id("https://inter.superbid.net/oferta/apartamento-x-4500652/") == "4500652"
+    assert oferta_id("sem id") == ""
+
+
+def test_endereco_da_oferta_separa_rua_bairro_cidade_uf_e_cep():
+    oferta = _oferta_com_endereco(
+        "Avenida Dom Hélder Câmara,3443,APTO 1308 BL 03 - Maria da Graça, "
+        "RIO DE JANEIRO/RJ - CEP: 21050-455"
+    )
+    endereco = endereco_da_oferta(oferta)
+    assert endereco["Endereço"] == "Avenida Dom Hélder Câmara,3443,APTO 1308 BL 03"
+    assert endereco["Bairro"] == "Maria da Graça"
+    assert endereco["Cidade"] == "RIO DE JANEIRO"
+    assert endereco["UF"] == "RJ"
+    assert endereco["CEP"] == "21050-455"
+
+
+def test_endereco_da_oferta_usa_a_descricao_quando_o_template_nao_tem():
+    oferta = {
+        "id": 5037404,
+        "product": {
+            "template": {"groups": []},
+            "detailedDescription": (
+                "Endereço Completo Rua Copacabana,414,QUADRA 7, LOTE 13 - "
+                "Vila Garcia, GOIATUBA/GO - CEP: 75600-000 Características do Imóvel: "
+                "Descrição: CASA de 150.0 m2"
+            ),
+            "location": {"city": "Goiatuba - GO"},
+        },
+    }
+    endereco = endereco_da_oferta(oferta)
+    assert endereco["Endereço"] == "Rua Copacabana,414,QUADRA 7, LOTE 13"
+    assert endereco["Bairro"] == "Vila Garcia"
+    assert endereco["Cidade"] == "GOIATUBA"
+    assert endereco["UF"] == "GO"
+    assert endereco["CEP"] == "75600-000"
+
+
+def test_endereco_da_oferta_sem_endereco_retorna_vazio():
+    assert endereco_da_oferta({}) == {}
+    assert endereco_da_oferta({"product": {"template": {"groups": []}}}) == {}
+
+
+def test_enriquecer_com_api_preenche_o_endereco_dos_cards(monkeypatch):
+    oferta = _oferta_com_endereco(
+        "RUA EXEMPLO,10 - CENTRO, RIO DE JANEIRO/RJ - CEP: 20000-000"
+    )
+    monkeypatch.setattr(extrair_inter, "_buscar_ofertas", lambda ids: {"4500652": oferta})
+    linhas = [
+        {
+            "Nº do imóvel": "67",
+            "UF": "RJ",
+            "Cidade": "Rio De Janeiro",
+            "Bairro": "Maria Da Graça",
+            "Endereço": "",
+            "Link de acesso": "https://inter.superbid.net/oferta/apartamento-x-4500652",
+        }
+    ]
+    atualizadas = enriquecer_com_api(linhas)
+    assert atualizadas[0]["Endereço"] == "RUA EXEMPLO,10"
+    assert atualizadas[0]["Bairro"] == "CENTRO"
+    assert atualizadas[0]["Cidade"] == "RIO DE JANEIRO"
+    assert atualizadas[0]["UF"] == "RJ"
