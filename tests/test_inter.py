@@ -168,3 +168,14 @@ def test_enriquecer_com_api_preenche_o_endereco_dos_cards(monkeypatch):
 def test_user_agent_usa_a_versao_real_do_chromium():
     assert "Chrome/159.0.0.0" in extrair_inter._user_agent("159.0.8154.6")
     assert "HeadlessChrome" not in extrair_inter._user_agent("159.0.8154.6")
+
+
+def test_headless_depende_do_display(monkeypatch):
+    monkeypatch.delenv("IMOVEIS_INTER_HEADLESS", raising=False)
+    monkeypatch.setenv("DISPLAY", ":0")
+    assert extrair_inter._headless() is False
+    monkeypatch.delenv("DISPLAY", raising=False)
+    assert extrair_inter._headless() is True
+    monkeypatch.setenv("DISPLAY", ":0")
+    monkeypatch.setenv("IMOVEIS_INTER_HEADLESS", "1")
+    assert extrair_inter._headless() is True

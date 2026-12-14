@@ -3,9 +3,14 @@
 """Coletor de imóveis da Vitrine Inter (inter.superbid.net).
 
 A vitrine é uma SPA protegida pelo Cloudflare: o acesso abre um Chromium
-(headless, com espera para a "verificação de segurança") e lê os cards já
-renderizados.  Cada card é um ``<a id="offer-card-{id}">`` com link, texto e
-preço; o wrapper ``div#offer-{id}`` traz os atributos do leilão.
+(headful quando há display — no Pi, via Xvfb —, com espera para a
+"verificação de segurança") e lê os cards já renderizados.  Cada card é um
+``<a id="offer-card-{id}">`` com link, texto e preço; o wrapper
+``div#offer-{id}`` traz os atributos do leilão.
+
+A paginação seguinte é feita clicando no link da própria SPA; abrir a URL
+``pageNumber=N`` direto às vezes cai no desafio (a URL fica como último
+recurso).  ``IMOVEIS_INTER_HEADLESS=1`` força headless.
 
 A API pública da Superbid existe, mas só devolve o catálogo inteiro (1,5 milhão
 de itens) e rejeita qualquer filtro — por isso o caminho é o navegador.
@@ -50,6 +55,19 @@ def _user_agent(versao: str) -> str:
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
         f"Chrome/{principal}.0.0.0 Safari/537.36"
     )
+
+
+def _headless() -> bool:
+    """Headful quando existe display (Xvfb no Pi); headless no runner.
+
+    O Cloudflare barra o headless shell e aperta o cerco no headless novo; o
+    Chromium headful é o que passa de forma consistente.  Sem ``DISPLAY`` (CI)
+    não há como abrir janela.  ``IMOVEIS_INTER_HEADLESS=1`` força headless.
+    """
+    forcado = os.environ.get("IMOVEIS_INTER_HEADLESS", "").strip().lower()
+    if forcado in ("1", "true", "sim", "yes"):
+        return True
+    return not os.environ.get("DISPLAY")
 COLUNAS = [
     "Nº do imóvel",
     "UF",
@@ -335,11 +353,16 @@ def coletar(max_paginas: int = 0) -> list[dict]:
     from playwright.sync_api import sync_playwright
 
     linhas: dict[str, dict] = {}
+    headless = _headless()
+    logging.info(
+        "Inter: Chromium %s",
+        "headless" if headless else f"headful (display {os.environ.get('DISPLAY')})",
+    )
     with sync_playwright() as p:
         # O ``headless shell`` (padrão do headless=True) é detectado pelo
         # Cloudflare; o Chromium completo em novo headless passa pelo desafio.
         navegador = p.chromium.launch(
-            headless=True,
+            headless=headless,
             channel="chromium",
             args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
         )

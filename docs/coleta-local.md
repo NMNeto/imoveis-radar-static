@@ -138,6 +138,7 @@ falha — no Uptime Kuma, crie um monitor **Push** com intervalo de 24 h e
 | Sintoma | Causa provável | Ação |
 | --- | --- | --- |
 | `Radware Bot Manager bloqueou o acesso (CAPTCHA)` | IP marcado ou execução headless | confirmar `xvfb-run`; testar em outra rede; reduzir frequência |
+| `Inter: nenhum imóvel coletado` | Cloudflare barrou o `headless shell` | o coletor usa o Chromium completo e, com `DISPLAY` (Xvfb), roda **headful**; `IMOVEIS_INTER_HEADLESS=1` força headless (runner) |
 | `não foi possível abrir o Chromium headful` | execução sem `DISPLAY`/`xvfb` | `sudo apt-get install -y xvfb` |
 | `download não gerou …` | botão/rótulo mudou na Caixa | abrir a página no navegador e conferir os textos |
 | `playwright: Executable doesn't exist` | Chromium não instalado | `.venv/bin/playwright install --with-deps chromium` |
