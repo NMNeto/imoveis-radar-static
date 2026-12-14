@@ -163,3 +163,8 @@ def test_enriquecer_com_api_preenche_o_endereco_dos_cards(monkeypatch):
     assert atualizadas[0]["Bairro"] == "CENTRO"
     assert atualizadas[0]["Cidade"] == "RIO DE JANEIRO"
     assert atualizadas[0]["UF"] == "RJ"
+
+
+def test_user_agent_usa_a_versao_real_do_chromium():
+    assert "Chrome/159.0.0.0" in extrair_inter._user_agent("159.0.8154.6")
+    assert "HeadlessChrome" not in extrair_inter._user_agent("159.0.8154.6")

@@ -41,6 +41,15 @@ USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/131.0.0.0 Safari/537.36"
 )
+
+
+def _user_agent(versao: str) -> str:
+    """UA com a versão real do Chromium (UA fixo defasado denuncia o bot)."""
+    principal = (versao or "131").split(".")[0]
+    return (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        f"Chrome/{principal}.0.0.0 Safari/537.36"
+    )
 COLUNAS = [
     "Nº do imóvel",
     "UF",
@@ -327,13 +336,16 @@ def coletar(max_paginas: int = 0) -> list[dict]:
 
     linhas: dict[str, dict] = {}
     with sync_playwright() as p:
+        # O ``headless shell`` (padrão do headless=True) é detectado pelo
+        # Cloudflare; o Chromium completo em novo headless passa pelo desafio.
         navegador = p.chromium.launch(
             headless=True,
+            channel="chromium",
             args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
         )
         contexto = navegador.new_context(
             locale="pt-BR",
-            user_agent=USER_AGENT,
+            user_agent=_user_agent(navegador.version),
             viewport={"width": 1440, "height": 1200},
         )
         pagina = contexto.new_page()
@@ -347,7 +359,13 @@ def coletar(max_paginas: int = 0) -> list[dict]:
                     pagina.goto(LISTA.format(1), wait_until="domcontentloaded", timeout=90000)
                     _esperar_verificacao(pagina)
                 elif not _clicar_pagina(pagina, pagina_numero):
-                    break
+                    # Último recurso: com o Chromium completo a URL direta
+                    # costuma passar (o headless shell é que era barrado).
+                    logging.info(
+                        "Inter: clique falhou; abrindo página %s pela URL", pagina_numero
+                    )
+                    pagina.goto(LISTA.format(pagina_numero), wait_until="domcontentloaded", timeout=90000)
+                    _esperar_verificacao(pagina)
                 try:
                     pagina.wait_for_selector('a[id^="offer-card-"]', timeout=60000)
                 except Exception:
