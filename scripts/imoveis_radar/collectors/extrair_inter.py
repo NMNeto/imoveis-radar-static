@@ -342,9 +342,12 @@ def coletar(max_paginas: int = 0) -> list[dict]:
             while True:
                 if max_paginas and pagina_numero > max_paginas:
                     break
-                logging.info("Inter: abrindo página %s", pagina_numero)
-                pagina.goto(LISTA.format(pagina_numero), wait_until="domcontentloaded", timeout=90000)
-                _esperar_verificacao(pagina)
+                if pagina_numero == 1:
+                    logging.info("Inter: abrindo página 1")
+                    pagina.goto(LISTA.format(1), wait_until="domcontentloaded", timeout=90000)
+                    _esperar_verificacao(pagina)
+                elif not _clicar_pagina(pagina, pagina_numero):
+                    break
                 try:
                     pagina.wait_for_selector('a[id^="offer-card-"]', timeout=60000)
                 except Exception:
@@ -385,6 +388,50 @@ def coletar(max_paginas: int = 0) -> list[dict]:
             contexto.close()
             navegador.close()
     return enriquecer_com_api(list(linhas.values()))
+
+
+def _clicar_pagina(pagina, numero: int) -> bool:
+    """Abre a página ``numero`` pelo link da própria SPA.
+
+    Abrir ``pageNumber=N`` direto na URL cai no desafio do Cloudflare; o clique
+    na paginação navega no cliente e costuma passar.  Se o conteúdo não trocar,
+    espera o desafio liberar e tenta mais uma vez.
+    """
+    for tentativa in range(1, 3):
+        cards = pagina.locator('a[id^="offer-card-"]')
+        if not cards.count():
+            logging.warning("Inter: página %s sem cards antes do clique", numero)
+            return False
+        primeiro = cards.first.get_attribute("id")
+        logging.info(
+            "Inter: clicando para a página %s (tentativa %s)", numero, tentativa
+        )
+        link_pagina = pagina.locator("a").filter(has_text=re.compile(rf"^{numero}$"))
+        if link_pagina.count():
+            link_pagina.first.click()
+        else:
+            proximo = pagina.locator("button").filter(
+                has_text=re.compile("Próximo", re.I)
+            )
+            if not proximo.count():
+                return False
+            proximo.first.click()
+        try:
+            pagina.wait_for_function(
+                """id => {
+                    const el = document.querySelector('a[id^="offer-card-"]');
+                    return el && el.id !== id;
+                }""",
+                arg=primeiro,
+                timeout=30000,
+            )
+            return True
+        except Exception:
+            logging.warning(
+                "Inter: página %s não carregou (tentativa %s)", numero, tentativa
+            )
+            _esperar_verificacao(pagina)
+    return False
 
 
 def _esperar_verificacao(pagina) -> None:

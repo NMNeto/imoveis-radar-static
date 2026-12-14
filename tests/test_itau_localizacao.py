@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from imoveis_radar.collectors.extrair_itau import (  # noqa: E402
+    _tem_localizacao,
     localizacao_do_endereco,
     parse_endereco_detalhe,
 )
@@ -34,3 +35,10 @@ def test_endereco_derivado_fica_sem_cidade_e_uf():
     endereco = "RUA CAPITAO PEDROSO, RESTINGA, 656, PORTO ALEGRE - RS"
     cidade, uf = localizacao_do_endereco(endereco)
     assert parse_endereco_detalhe(endereco, cidade, uf) == "RUA CAPITAO PEDROSO, RESTINGA, 656"
+
+
+def test_linha_com_detalhe_morto_e_descartada():
+    assert not _tem_localizacao({"UF": "", "Cidade": "Sob consulta"})
+    assert not _tem_localizacao({"UF": "RS", "Cidade": "Sob consulta"})
+    assert not _tem_localizacao({"UF": "", "Cidade": "Porto Alegre"})
+    assert _tem_localizacao({"UF": "RS", "Cidade": "Porto Alegre"})

@@ -317,6 +317,18 @@ def coletar():
             browser.close()
 
 
+def _tem_localizacao(row):
+    """Linha cujo detalhe abriu e trouxe UF/cidade de verdade.
+
+    Quando o detalhe responde "Não foi possível detalhar o ativo", o coletor
+    deixa ``UF`` vazio e ``Cidade = "Sob consulta"``; publicar isso reprova a
+    validação da fonte inteira (``uf`` é campo obrigatório).
+    """
+    uf = limpar(row.get("UF"))
+    cidade = limpar(row.get("Cidade"))
+    return bool(uf) and bool(cidade) and cidade.lower() != "sob consulta"
+
+
 def main():
     # Import tardio (com sys.path porque o coletor roda como script solto).
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -327,6 +339,16 @@ def main():
     if not rows:
         raise RuntimeError("nenhum imóvel do Itaú foi coletado")
     rows = mesclar_leiloes(rows)
+    validas, descartadas = [], []
+    for row in rows:
+        (validas if _tem_localizacao(row) else descartadas).append(row)
+    if descartadas:
+        logging.warning(
+            "Itaú: %s imóvel(is) sem UF/cidade (detalhe indisponível) descartado(s): %s",
+            len(descartadas),
+            ", ".join(limpar(row.get("Nº do imóvel")) for row in descartadas),
+        )
+    rows = validas
     salvar_csv(rows)
 
 
