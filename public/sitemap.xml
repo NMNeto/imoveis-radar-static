@@ -29,10 +29,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/al/maceio/cidade-universitaria/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/al/maceio/tabuleiro-do-martins/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -121,10 +117,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/ba/itapetinga/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/ba/lauro-de-freitas/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -190,6 +182,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/ce/caucaia/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/ce/caucaia/itambe/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -278,6 +274,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/go/aguas-lindas-de-goias/chacaras-quedas-do-descoberto/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/go/aguas-lindas-de-goias/jardim-america-ii/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -421,6 +421,14 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://imovanta.com.br/imoveis/go/luziania/cidade-industrial-fracaroli/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/go/luziania/cidade-jardim-marilia/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://imovanta.com.br/imoveis/go/luziania/cidade-osfaya/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -433,7 +441,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/go/luziania/jardim-flamboyant/</loc>
+    <loc>https://imovanta.com.br/imoveis/go/luziania/jardim-sion/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -498,6 +506,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/go/planaltina/setor-norte/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/go/planaltina/setor-oeste/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -641,6 +653,10 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://imovanta.com.br/imoveis/ma/timon/joia/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://imovanta.com.br/imoveis/mg/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -669,10 +685,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/mg/contagem/parque-riacho-das-pedras/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/mg/divinopolis/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -682,10 +694,6 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/mg/governador-valadares/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/mg/ibirite/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -721,11 +729,11 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/mg/santa-luzia/</loc>
+    <loc>https://imovanta.com.br/imoveis/mg/ribeirao-das-neves/sevilha-2a-secao/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/mg/tres-coracoes/</loc>
+    <loc>https://imovanta.com.br/imoveis/mg/santa-luzia/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -814,6 +822,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/mt/cuiaba/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/mt/primavera-do-leste/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -921,7 +933,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/pe/camaragibe/alberto-maia/</loc>
+    <loc>https://imovanta.com.br/imoveis/pe/carpina/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -930,6 +942,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/pe/cha-de-alegria/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/pe/gloria-do-goita/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -953,10 +969,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/pe/jaboatao-dos-guararapes/bulhoes/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/pe/jaboatao-dos-guararapes/candeias/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -973,7 +985,11 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/pe/lagoa-do-carro/</loc>
+    <loc>https://imovanta.com.br/imoveis/pe/jatauba/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/pe/jatauba/lot-res-deus-e-fiel/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -997,19 +1013,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/pe/recife/guabiraba/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/pe/sao-lourenco-da-mata/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/pe/sao-lourenco-da-mata/pixete/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/pe/toritama/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1025,10 +1029,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/pi/altos/centro/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/pi/altos/tranqueira/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -1038,10 +1038,6 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/pi/demerval-lobao/cidade-nova/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/pi/demerval-lobao/santa-ines/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1109,10 +1105,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/pr/fazenda-rio-grande/estados/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/pr/londrina/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -1138,6 +1130,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/pr/ponta-grossa/colonia-dona-luiza/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/pr/sao-jose-dos-pinhais/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1257,6 +1253,10 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://imovanta.com.br/imoveis/rj/itaborai/recanto-dos-magalhaes-cabucu/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://imovanta.com.br/imoveis/rj/itaborai/tres-pontes/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -1269,7 +1269,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rj/itaguai/brisa-mar/</loc>
+    <loc>https://imovanta.com.br/imoveis/rj/itaguai/engenho/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1346,6 +1346,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rj/nova-iguacu/campo-alegre/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rj/nova-iguacu/centro/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1481,7 +1485,11 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rj/rio-de-janeiro/engenheiro-leal/</loc>
+    <loc>https://imovanta.com.br/imoveis/rj/rio-de-janeiro/encantado/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rj/rio-de-janeiro/engenho-de-dentro/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1629,10 +1637,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/barracao/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/boa-vista/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -1677,10 +1681,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/jd-n-sra-auxiliadora/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/joquei-clube/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -1701,7 +1701,15 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/miriambi/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/monjolos/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/mutondo/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1710,6 +1718,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/mutuaguacu/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rj/sao-goncalo/mutuapira/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1793,19 +1805,15 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rn/ceara-mirim-3/</loc>
+    <loc>https://imovanta.com.br/imoveis/rn/ceara-mirim-2/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rn/ceara-mirim-3/planalto/</loc>
+    <loc>https://imovanta.com.br/imoveis/rn/ceara-mirim-2/planalto/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rn/extremoz/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/rn/extremoz/centro/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1814,10 +1822,6 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rn/mossoro/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/rn/mossoro/itapetinga/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1865,10 +1869,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rs/alvorada/maria-regina/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/rs/bage/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -1890,6 +1890,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rs/canoas/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rs/canoas/estancia-velha/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1925,15 +1929,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rs/gravatai/santa-cruz/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/rs/guaiba/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/rs/lajeado/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -1942,6 +1938,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rs/novo-hamburgo/canudos/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rs/novo-hamburgo/santo-afonso/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2021,7 +2021,11 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rs/santa-maria-2/</loc>
+    <loc>https://imovanta.com.br/imoveis/rs/santa-maria/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rs/santa-maria/tomazetti/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2041,10 +2045,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/rs/sapucaia-do-sul/cohab/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/rs/tramandai/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -2054,6 +2054,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/rs/viamao/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/rs/viamao/querencia/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2181,11 +2185,11 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/bauru/residencial-parque-colina-verde/</loc>
+    <loc>https://imovanta.com.br/imoveis/sp/birigui/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/birigui/</loc>
+    <loc>https://imovanta.com.br/imoveis/sp/birigui/residencial-jacaranda/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2218,10 +2222,6 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/sp/franca/sao-miguel/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/sp/franco-da-rocha/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2261,10 +2261,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/jaboticabal/athenas-paulista/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/sp/jacarei/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -2293,10 +2289,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/marilia/jardim-california/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/sp/marilia/vereador-ivan-negao/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -2305,7 +2297,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/mirassol/</loc>
+    <loc>https://imovanta.com.br/imoveis/sp/matao/residencial-vila-florida/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2342,6 +2334,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/sp/pereira-barreto/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/sp/peruibe/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2390,10 +2386,6 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/sp/ribeirao-preto/ipiranga/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/sp/ribeirao-preto/jardim-diva-tarla-de-carvalho/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2449,6 +2441,10 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://imovanta.com.br/imoveis/sp/santo-andre/parque-erasmo-assuncao/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://imovanta.com.br/imoveis/sp/santos/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -2481,15 +2477,7 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/sao-paulo/cambuci/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/sp/sao-paulo/campos-eliseos/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/sp/sao-paulo/fazenda-da-juta/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2529,6 +2517,10 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://imovanta.com.br/imoveis/sp/sao-paulo/saude/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://imovanta.com.br/imoveis/sp/sao-paulo/usina-piratininga/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -2550,6 +2542,10 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/sp/sao-vicente-2/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imovanta.com.br/imoveis/sp/serrana/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
@@ -2585,10 +2581,6 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://imovanta.com.br/imoveis/sp/tabatinga/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
     <loc>https://imovanta.com.br/imoveis/sp/taboao-da-serra/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -2614,10 +2606,6 @@
   </url>
   <url>
     <loc>https://imovanta.com.br/imoveis/sp/votuporanga/</loc>
-    <lastmod>2026-12-16</lastmod>
-  </url>
-  <url>
-    <loc>https://imovanta.com.br/imoveis/sp/votuporanga/residencial-forlife-versato/</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
