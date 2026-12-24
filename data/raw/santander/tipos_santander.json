@@ -149,7 +149,7 @@
  },
  "8034": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:48:41"
+  "verificado_em": "2026-12-24T05:48:37"
  },
  "8035": {
   "titulo": "Prédio",
@@ -469,7 +469,7 @@
  },
  "8125": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:47:35"
+  "verificado_em": "2026-12-24T05:50:57"
  },
  "8127": {
   "titulo": "Loja",
@@ -2473,7 +2473,7 @@
  },
  "8818": {
   "titulo": null,
-  "verificado_em": "2026-12-23T05:50:51"
+  "verificado_em": "2026-12-24T05:50:33"
  },
  "8819": {
   "titulo": "Casa",
@@ -3721,7 +3721,7 @@
  },
  "9205": {
   "titulo": null,
-  "verificado_em": "2026-12-23T05:52:11"
+  "verificado_em": "2026-12-24T05:52:23"
  },
  "9206": {
   "titulo": "Casa",
@@ -4233,11 +4233,11 @@
  },
  "9367": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:51:06"
+  "verificado_em": "2026-12-24T05:51:22"
  },
  "9369": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:48:16"
+  "verificado_em": "2026-12-24T05:51:48"
  },
  "9372": {
   "titulo": "Casa",
@@ -4365,7 +4365,7 @@
  },
  "9417": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:51:47"
+  "verificado_em": "2026-12-24T05:48:05"
  },
  "9418": {
   "titulo": "Lote Rural",
@@ -4373,11 +4373,11 @@
  },
  "9421": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:50:41"
+  "verificado_em": "2026-12-24T05:49:08"
  },
  "9422": {
   "titulo": null,
-  "verificado_em": "2026-12-22T05:49:08"
+  "verificado_em": "2026-12-24T05:49:35"
  },
  "9424": {
   "titulo": "Sala Comercial",
@@ -5069,7 +5069,7 @@
  },
  "9655": {
   "titulo": null,
-  "verificado_em": "2026-12-23T05:51:45"
+  "verificado_em": "2026-12-24T05:49:59"
  },
  "9656": {
   "titulo": "Casa",
@@ -5217,7 +5217,7 @@
  },
  "9699": {
   "titulo": null,
-  "verificado_em": "2026-12-23T05:51:18"
+  "verificado_em": "2026-12-24T05:52:59"
  },
  "9700": {
   "titulo": "Casa em Condomínio",
@@ -5450,5 +5450,29 @@
  "9758": {
   "titulo": "Casa",
   "verificado_em": "2026-12-22T05:50:14"
+ },
+ "9759": {
+  "titulo": "Sala Comercial",
+  "verificado_em": "2026-12-24T05:53:07"
+ },
+ "9760": {
+  "titulo": "Lote Rural",
+  "verificado_em": "2026-12-24T05:51:55"
+ },
+ "9761": {
+  "titulo": "Sala Comercial",
+  "verificado_em": "2026-12-24T05:48:43"
+ },
+ "9762": {
+  "titulo": "Prédio",
+  "verificado_em": "2026-12-24T05:50:07"
+ },
+ "9763": {
+  "titulo": "Prédio",
+  "verificado_em": "2026-12-24T05:48:12"
+ },
+ "9764": {
+  "titulo": "Loja",
+  "verificado_em": "2026-12-24T05:52:31"
  }
 }
