@@ -149,7 +149,7 @@
  },
  "8034": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:48:37"
+  "verificado_em": "2026-12-25T05:44:36"
  },
  "8035": {
   "titulo": "Prédio",
@@ -469,7 +469,7 @@
  },
  "8125": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:50:57"
+  "verificado_em": "2026-12-25T05:45:52"
  },
  "8127": {
   "titulo": "Loja",
@@ -2473,7 +2473,7 @@
  },
  "8818": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:50:33"
+  "verificado_em": "2026-12-25T05:42:58"
  },
  "8819": {
   "titulo": "Casa",
@@ -3721,7 +3721,7 @@
  },
  "9205": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:52:23"
+  "verificado_em": "2026-12-25T05:46:17"
  },
  "9206": {
   "titulo": "Casa",
@@ -4233,11 +4233,11 @@
  },
  "9367": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:51:22"
+  "verificado_em": "2026-12-25T05:43:47"
  },
  "9369": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:51:48"
+  "verificado_em": "2026-12-25T05:44:11"
  },
  "9372": {
   "titulo": "Casa",
@@ -4365,7 +4365,7 @@
  },
  "9417": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:48:05"
+  "verificado_em": "2026-12-25T05:43:23"
  },
  "9418": {
   "titulo": "Lote Rural",
@@ -4373,11 +4373,11 @@
  },
  "9421": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:49:08"
+  "verificado_em": "2026-12-25T05:45:01"
  },
  "9422": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:49:35"
+  "verificado_em": "2026-12-25T05:45:27"
  },
  "9424": {
   "titulo": "Sala Comercial",
@@ -5069,7 +5069,7 @@
  },
  "9655": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:49:59"
+  "verificado_em": "2026-12-25T05:42:35"
  },
  "9656": {
   "titulo": "Casa",
@@ -5217,7 +5217,7 @@
  },
  "9699": {
   "titulo": null,
-  "verificado_em": "2026-12-24T05:52:59"
+  "verificado_em": "2026-12-25T05:42:09"
  },
  "9700": {
   "titulo": "Casa em Condomínio",
